@@ -198,26 +198,27 @@ function saveConfig(){
  let stored=null,emb=null;
  try{stored=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
  try{const t=$("embeddedConfig").textContent.trim();if(t)emb=JSON.parse(t);}catch(e){}
- // Un archivo recién exportado debe imponerse sobre datos viejos del navegador receptor.
- // Una vez importado, sourceExportId coincide y se conserva el progreso local normal.
- const isFreshExport=!!(emb&&emb.exportId&&(!stored||stored.sourceExportId!==emb.exportId));
- let src=isFreshExport?emb:stored;
- if(!src)src=emb;
- else if(emb&&!isFreshExport&&(Number(emb.savedAt)||0)>(Number(stored&&stored.savedAt)||0))src=emb;
- if(src){
-  if(Array.isArray(src.pool))pool=src.pool;
-  if(Array.isArray(src.effects))effects=src.effects;
-  if(Array.isArray(src.rarities))rarities=src.rarities;
-  if(Array.isArray(src.customIndexes))customIndexes=src.customIndexes;
-  selectedIndexVariant=src.selectedIndexVariant||"Index";
-  if(Number.isFinite(Number(src.luck)))luck=Number(src.luck);
-  if(Array.isArray(src.inventory))inventory=src.inventory;
-  if(Array.isArray(src.collectedSlots))collectedSlots=src.collectedSlots;
-  if(src.placedCards&&typeof src.placedCards==="object")placedCards=src.placedCards;
-  savedAt=src.savedAt||0;
-  sourceExportId=src.exportId||src.sourceExportId||"";
-  if(src===emb)saveConfig();
+ // El archivo publicado siempre aporta las cartas, efectos, rarezas e índices actuales.
+ // El progreso de cada jugador siempre sale de SU almacenamiento local.
+ const definitions=emb||stored;
+ if(definitions){
+  if(Array.isArray(definitions.pool))pool=definitions.pool;
+  if(Array.isArray(definitions.effects))effects=definitions.effects;
+  if(Array.isArray(definitions.rarities))rarities=definitions.rarities;
+  if(Array.isArray(definitions.customIndexes))customIndexes=definitions.customIndexes;
+  if(Number.isFinite(Number(definitions.luck)))luck=Number(definitions.luck);
  }
+ const progress=stored||emb;
+ if(progress){
+  selectedIndexVariant=progress.selectedIndexVariant||"Index";
+  if(Array.isArray(progress.inventory))inventory=progress.inventory;
+  if(Array.isArray(progress.collectedSlots))collectedSlots=progress.collectedSlots;
+  if(progress.placedCards&&typeof progress.placedCards==="object")placedCards=progress.placedCards;
+  savedAt=progress.savedAt||0;
+ }
+ sourceExportId="";
+ // Guarda la combinación: contenido nuevo + progreso individual conservado.
+ saveConfig();
  $("luckValue").value=luck;
 })();
 
@@ -620,7 +621,8 @@ function downloadGame(){
  luck=Math.max(.01,Math.min(1000,Number($("luckValue").value)||luck));
  saveConfig();
  const exportId="cardopener-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
- const cfg=JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory,collectedSlots,placedCards,selectedIndexVariant,savedAt,exportId}).replace(/</g,"\\u003c");
+ // La versión publicada lleva solo el contenido global; nunca el inventario del administrador.
+ const cfg=JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory:[],collectedSlots:[],placedCards:{},selectedIndexVariant:"Index",savedAt:Date.now(),exportId}).replace(/</g,"\\u003c");
  const re=/(<script type="application\/json" id="embeddedConfig">)[\s\S]*?(<\/script>)/;
  if(!re.test(PRISTINE)){alert("No se pudo preparar la copia del archivo.");return;}
  const html="<!DOCTYPE html>\n"+PRISTINE.replace(re,(m,a,b)=>a+cfg+b);
