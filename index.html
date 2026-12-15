@@ -8,7 +8,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}*::selection{background:transparent}button,.pack-wrap,.card{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#29304c 0%,#10131c 58%);color:var(--text);font-family:system-ui,Arial,sans-serif}
 main{width:min(1000px,100%);margin:auto;padding:24px 16px 40px}
-header{margin:0 0 18px}
+header{margin:0 0 18px;position:relative;min-height:54px;padding-right:110px}
+.pack-counter{position:absolute;right:0;top:0;padding:8px 11px;border:1px solid #ffffff30;border-radius:11px;background:#111827;color:#f4f6ff;font-size:14px;font-weight:850;white-space:nowrap}
 h1{font-size:13px;font-weight:800;letter-spacing:1.5px;margin:0;color:#c8c1ff;text-transform:uppercase}
 button{border:0;border-radius:12px;padding:13px 20px;background:var(--accent);color:#fff;font-size:15px;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #0003}
 button.secondary{background:#343d54}
@@ -143,7 +144,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .code-lock-box h3{margin:0 0 8px}.code-lock-box p{color:#aeb8ce;margin:0 0 14px}.code-lock-box input{width:100%;box-sizing:border-box;background:#0e1420;color:white;border:1px solid #ffffff35;border-radius:10px;padding:13px;font-size:20px;letter-spacing:5px;text-align:center}.code-lock-actions{display:flex;gap:9px;justify-content:center;margin-top:14px}.code-lock-error{color:#ff7887;min-height:20px;font-size:13px;margin-top:8px}
 </style></head>
 <body><main>
-<header><h1>Card opener</h1><button type="button" data-download="" style="margin-top:10px">⬇ Re-descargar archivo con mis cartas</button></header>
+<header><h1>Card opener</h1><div class="pack-counter" id="packCounter">Sobre #0</div><button type="button" data-download="" style="margin-top:10px">⬇ Re-descargar archivo con mis cartas</button></header>
 
 <section class="stage">
  <div class="pack-area" id="packArea">
@@ -187,12 +188,12 @@ const PRISTINE=document.documentElement.outerHTML;
 const $=id=>document.getElementById(id);
 const KEY="cardOppenerConfig";
 const RAINBOW=["#ff3d5a","#ffbd35","#4dff8a","#38dfff","#a56bff","#ff3d9b"];
-let pool=[],rarities=[],effects=[],customIndexes=[],luck=1,savedAt=0,inventory=[],collectedSlots=[],placedCards={},sourceExportId="",pendingPlacementKey="",selectedIndexVariant="Index";
+let pool=[],rarities=[],effects=[],customIndexes=[],luck=1,savedAt=0,inventory=[],collectedSlots=[],placedCards={},packCount=0,sourceExportId="",pendingPlacementKey="",selectedIndexVariant="Index";
 let current=[],revealed=0,cutting=false,points=[],opened=false,effectTimers=[];
 
 function saveConfig(){
  savedAt=Date.now();
- try{localStorage.setItem(KEY,JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory,collectedSlots,placedCards,selectedIndexVariant,savedAt,sourceExportId}));}catch(e){}
+ try{localStorage.setItem(KEY,JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory,collectedSlots,placedCards,packCount,selectedIndexVariant,savedAt,sourceExportId}));}catch(e){}
 }
 (function loadConfig(){
  let stored=null,emb=null;
@@ -214,9 +215,11 @@ function saveConfig(){
   if(Array.isArray(progress.inventory))inventory=progress.inventory;
   if(Array.isArray(progress.collectedSlots))collectedSlots=progress.collectedSlots;
   if(progress.placedCards&&typeof progress.placedCards==="object")placedCards=progress.placedCards;
+  packCount=Math.max(0,Math.floor(Number(progress.packCount)||0));
   savedAt=progress.savedAt||0;
  }
  sourceExportId="";
+ updatePackCounter();
  // Guarda la combinación: contenido nuevo + progreso individual conservado.
  saveConfig();
  $("luckValue").value=luck;
@@ -284,7 +287,7 @@ function clipPolygon(line,keepLeft){
  return out.length?out:poly;
 }
 function cutOpen(){
- if(opened)return;opened=true;sound("cut");
+ if(opened)return;opened=true;packCount++;updatePackCounter();saveConfig();sound("cut");
  const pack=$("pack");
  for(const [cls,keep] of [["split-a",true],["split-b",false]]){
   const piece=document.createElement("div");piece.className="pack-piece "+cls;
@@ -409,6 +412,7 @@ function renderInventory(){
  list.querySelectorAll("[data-inv-effect]").forEach(el=>{const fx=effects.find(z=>z.name===el.dataset.invEffect);if(fx)styleText(el,fx.nameColor,fx.nameAnimation,fx.nameAnimation==="rainbow");});
  renderCollectionIndexes();
 }
+function updatePackCounter(){const el=$("packCounter");if(el)el.textContent=`Sobre #${packCount}`;}
 function startPack(){
  if(pool.length<5){alert("Añade al menos 5 cartas en el editor para abrir el sobre.");return false;}
  saveConfig();sound("buy");
@@ -622,7 +626,7 @@ function downloadGame(){
  saveConfig();
  const exportId="cardopener-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
  // La versión publicada lleva solo el contenido global; nunca el inventario del administrador.
- const cfg=JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory:[],collectedSlots:[],placedCards:{},selectedIndexVariant:"Index",savedAt:Date.now(),exportId}).replace(/</g,"\\u003c");
+ const cfg=JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory:[],collectedSlots:[],placedCards:{},packCount:0,selectedIndexVariant:"Index",savedAt:Date.now(),exportId}).replace(/</g,"\\u003c");
  const re=/(<script type="application\/json" id="embeddedConfig">)[\s\S]*?(<\/script>)/;
  if(!re.test(PRISTINE)){alert("No se pudo preparar la copia del archivo.");return;}
  const html="<!DOCTYPE html>\n"+PRISTINE.replace(re,(m,a,b)=>a+cfg+b);
