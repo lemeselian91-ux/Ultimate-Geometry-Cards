@@ -144,7 +144,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 .account-gate{position:fixed;inset:0;z-index:99999;background:#090c14f2;display:flex;align-items:center;justify-content:center;padding:20px}.account-gate[hidden]{display:none}.account-box{width:min(420px,100%);padding:25px;border:1px solid #ffffff28;border-radius:20px;background:#1a2030;text-align:center;box-shadow:0 20px 70px #0009}.account-box h2{margin:0 0 10px;font-size:22px}.account-box p{color:#b9c2d7}.account-status{font-size:13px;min-height:20px}.account-box button{width:100%;margin-top:10px}
 </style></head>
-<body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Inicia sesión para guardar tu progreso en la nube.</p><button id="googleLogin" type="button">Continuar con Google</button><p id="accountStatus" class="account-status">Tus cartas locales no se borrarán.</p></div></div>
+<body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Escribe tu correo y el nombre que usarás en el juego.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="emailStart" type="button">Empezar</button><p id="accountStatus" class="account-status">Te enviaremos un enlace para confirmar tu correo. No necesitas contraseña.</p></div></div>
 <main>
 <header><h1>Card opener</h1><button type="button" data-download="" style="margin-top:10px">⬇ Re-descargar archivo con mis cartas</button></header>
 
@@ -685,33 +685,65 @@ async function saveCloudProgress(showAlert=true){
   return true;
  }catch(err){console.error(err);accountMessage("No se pudo guardar: "+(err.code||err.message));return false;}
 }
-async function signInGoogle(){
+async function startWithEmail(){
+ const email=$("accountEmail").value.trim().toLowerCase();
+ const username=$("accountUsername").value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){accountMessage("Escribe un correo electrónico válido.");return;}
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){accountMessage("El nombre debe tener entre 3 y 20 caracteres: letras, números o _.");return;}
  try{
-  accountMessage("Conectando con Google...");
-  const provider=new firebase.auth.GoogleAuthProvider();
-  await firebase.auth().signInWithRedirect(provider);
- }catch(err){console.error(err);accountMessage(err.code==="auth/unauthorized-domain"?"Agrega este dominio en Firebase Authentication → Settings → Authorized domains.":err.code==="auth/operation-not-allowed"?"Activa el proveedor Google en Authentication → Sign-in method.":"No se pudo iniciar sesión: "+(err.code||err.message));}
+  localStorage.setItem("ugcUsernameForSignIn",username);
+  const currentUser=firebase.auth().currentUser;
+  if(currentUser&&String(currentUser.email||"").toLowerCase()===email){
+   accountMessage("Preparando tu cuenta...");
+   await handleSignedIn(currentUser);
+   return;
+  }
+  if(currentUser)await firebase.auth().signOut();
+  accountMessage("Enviando enlace a tu correo...");
+  localStorage.setItem("ugcEmailForSignIn",email);
+  const actionCodeSettings={url:window.location.origin+window.location.pathname,handleCodeInApp:true};
+  await firebase.auth().sendSignInLinkToEmail(email,actionCodeSettings);
+  accountMessage("¡Enlace enviado! Abre tu correo y toca el enlace para entrar. Vuelve a este mismo navegador.");
+ }catch(err){
+  console.error(err);
+  const messages={
+   "auth/unauthorized-domain":"Este dominio no está autorizado en Firebase Authentication → Settings → Authorized domains.",
+   "auth/operation-not-allowed":"Activa Email/Password y el acceso por enlace de correo en Firebase Authentication.",
+   "auth/invalid-email":"El correo no es válido.",
+   "auth/too-many-requests":"Demasiados intentos. Espera un poco y vuelve a probar."
+  };
+  accountMessage("No se pudo enviar el enlace: "+(messages[err.code]||err.code||err.message));
+ }
+}
+async function finishEmailLinkSignIn(){
+ if(!firebase.auth().isSignInWithEmailLink(window.location.href))return;
+ let email=localStorage.getItem("ugcEmailForSignIn")||"";
+ if(!email)email=prompt("Confirma tu correo electrónico para terminar el acceso:")||"";
+ if(!email){accountMessage("Falta confirmar el correo.");return;}
+ try{
+  accountMessage("Confirmando tu correo...");
+  await firebase.auth().signInWithEmailLink(email,window.location.href);
+  localStorage.removeItem("ugcEmailForSignIn");
+  history.replaceState({},document.title,window.location.pathname);
+ }catch(err){
+  console.error(err);
+  accountMessage("No se pudo confirmar el enlace: "+(err.code||err.message));
+ }
 }
 async function ensurePublicUsername(user){
  const profileRef=cloudDB.collection("players").doc(user.uid);
  const profile=await profileRef.get();
  if(profile.exists&&profile.data().username)return profile.data().username;
- let username="";
- while(!/^[A-Za-z0-9_]{3,20}$/.test(username)){
-  username=prompt("Elige tu nombre de usuario (3 a 20 letras, números o _):")||"";
-  if(username==="")throw new Error("Necesitas elegir un nombre de usuario para entrar.");
-  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){alert("Usa entre 3 y 20 caracteres: letras, números o _.");continue;}
-  const key=username.toLowerCase();
-  try{
-   await cloudDB.runTransaction(async tx=>{
-    const nameRef=cloudDB.collection("usernames").doc(key);const nameSnap=await tx.get(nameRef);
-    if(nameSnap.exists&&nameSnap.data().uid!==user.uid)throw new Error("Ese nombre ya está ocupado. Elige otro.");
-    tx.set(nameRef,{uid:user.uid,username:username,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    tx.set(profileRef,{uid:user.uid,username:username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-   });
-   return username;
-  }catch(err){alert(err.message||"No se pudo registrar el nombre.");username="";}
- }
+ const username=localStorage.getItem("ugcUsernameForSignIn")||"";
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(username))throw new Error("Vuelve a empezar e introduce un nombre de usuario válido.");
+ const key=username.toLowerCase();
+ await cloudDB.runTransaction(async tx=>{
+  const nameRef=cloudDB.collection("usernames").doc(key);const nameSnap=await tx.get(nameRef);
+  if(nameSnap.exists&&nameSnap.data().uid!==user.uid)throw new Error("Ese nombre ya está ocupado. Vuelve a empezar con otro.");
+  tx.set(nameRef,{uid:user.uid,username:username,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  tx.set(profileRef,{uid:user.uid,username:username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ });
+ localStorage.removeItem("ugcUsernameForSignIn");
  return username;
 }
 async function handleSignedIn(user){
@@ -727,9 +759,9 @@ async function handleSignedIn(user){
    }else if(localStamp>remoteStamp){await saveCloudProgress(false);}
   }else{await saveCloudProgress(false);}
   accountMessage("Conectado como @"+username+". Progreso sincronizado.");showAccountGate(false);
- }catch(err){console.error(err);cloudUser=null;await firebase.auth().signOut();showAccountGate(true);accountMessage(err.message||"No se pudo preparar tu cuenta.");}
+ }catch(err){console.error(err);cloudUser=null;showAccountGate(true);accountMessage(err.message||"No se pudo preparar tu cuenta.");}
 }
-const ADMIN_UID="THuTYcwjStRk9VjN3kPIoRSsTQL2";
+const ADMIN_EMAIL="lemeselian91@gmail.com";
 function grantStatus(message){const el=$("grantStatus");if(el)el.textContent=message;}
 function refreshGrantOptions(){
  const cardSelect=$("grantCard"),effectSelect=$("grantEffect");if(!cardSelect||!effectSelect)return;
@@ -740,7 +772,7 @@ function refreshGrantOptions(){
  if(previousEffect)for(const option of effectSelect.options)option.selected=previousEffect.split(",").includes(option.value);
 }
 async function grantCardToPlayer(){
- if(!cloudUser||cloudUser.uid!==ADMIN_UID){grantStatus("Acceso denegado.");return;}
+ if(!cloudUser||String(cloudUser.email||"").toLowerCase()!==ADMIN_EMAIL){grantStatus("Acceso denegado.");return;}
  const username=$("grantUsername").value.trim();
  const quantity=Number($("grantQuantity").value);
  const card=pool[Number($("grantCard").value)];
@@ -780,8 +812,9 @@ try{
   cloudDB=firebase.firestore();cloudReady=true;
   refreshGrantOptions();
   $("grantCardButton").addEventListener("click",grantCardToPlayer);
-  firebase.auth().onAuthStateChanged(user=>{if(user){const panel=$("adminGrantPanel");if(panel)panel.hidden=user.uid!==ADMIN_UID;handleSignedIn(user);}else{cloudUser=null;const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Inicia sesión para entrar y guardar tu partida.");}});
-  $("googleLogin").addEventListener("click",signInGoogle);
+  firebase.auth().onAuthStateChanged(user=>{if(user){const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);}else{cloudUser=null;const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
+  $("emailStart").addEventListener("click",startWithEmail);
+  finishEmailLinkSignIn();
   $("saveGameButton").addEventListener("click",async()=>{saveConfig();await saveCloudProgress(true);});
  }
 }catch(err){console.error(err);accountMessage("Firebase no pudo iniciarse. Revisa la configuración.");}
