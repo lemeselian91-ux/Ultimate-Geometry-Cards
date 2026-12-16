@@ -143,10 +143,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .code-lock-box h3{margin:0 0 8px}.code-lock-box p{color:#aeb8ce;margin:0 0 14px}.code-lock-box input{width:100%;box-sizing:border-box;background:#0e1420;color:white;border:1px solid #ffffff35;border-radius:10px;padding:13px;font-size:20px;letter-spacing:5px;text-align:center}.code-lock-actions{display:flex;gap:9px;justify-content:center;margin-top:14px}.code-lock-error{color:#ff7887;min-height:20px;font-size:13px;margin-top:8px}
 
 .account-gate{position:fixed;inset:0;z-index:99999;background:#090c14f2;display:flex;align-items:center;justify-content:center;padding:20px}.account-gate[hidden]{display:none}.account-box{width:min(420px,100%);padding:25px;border:1px solid #ffffff28;border-radius:20px;background:#1a2030;text-align:center;box-shadow:0 20px 70px #0009}.account-box h2{margin:0 0 10px;font-size:22px}.account-box p{color:#b9c2d7}.account-status{font-size:13px;min-height:20px}.account-box button{width:100%;margin-top:10px}
+
+.trade-panel{margin:14px 0;padding:14px;border:1px solid #ffffff24;border-radius:13px;background:#111827}
+.trade-panel h3{margin:0 0 10px}.trade-form{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.trade-form label,.trade-offer label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#cbd5e1}
+.trade-panel input,.trade-panel select{min-width:0;width:100%;box-sizing:border-box;padding:10px;border-radius:9px;border:1px solid #ffffff30;background:#0e1420;color:white}
+.trade-list{display:grid;gap:9px;margin-top:12px}.trade-offer{padding:11px;border:1px solid #ffffff22;border-radius:10px;background:#0d1523}
+.trade-offer strong{display:block;margin-bottom:5px}.trade-offer p{font-size:12px;color:#b9c2d7;margin:5px 0 9px}
+.trade-offer-actions{display:flex;gap:8px;flex-wrap:wrap}.trade-offer-actions button{flex:1}
+.trade-status{font-size:12px;min-height:18px;color:#b9c2d7;margin-top:8px}
+@media(max-width:520px){.trade-form{grid-template-columns:1fr}}
 </style></head>
 <body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Escribe tu correo y el nombre que usarás en el juego.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="emailStart" type="button">Empezar</button><p id="accountStatus" class="account-status">Te enviaremos un enlace para confirmar tu correo. No necesitas contraseña.</p></div></div>
 <main>
-<header><h1>Card opener</h1><button type="button" data-download="" style="margin-top:10px">⬇ Re-descargar archivo con mis cartas</button></header>
+<header><h1>Card opener</h1></header>
 
 <section class="stage">
  <div class="pack-area" id="packArea">
@@ -173,6 +183,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <section class="collection-index"><div class="index-switch"><h2 id="activeIndexTitle">INDEX 📖</h2><div class="index-picker"><button type="button" id="changeIndex" aria-expanded="false">Cambiar</button><div id="indexVariantMenu" class="index-picker-menu" hidden=""></div></div></div><p class="index-intro">Completa los álbumes colocando las cartas clásicas del 001 al 022.</p><div id="collectionIndexes"></div><div id="placeCardModal" class="place-modal" hidden=""><div class="place-dialog"><div class="place-dialog-head"><strong id="placeDialogTitle">Elegir carta</strong><button type="button" class="secondary" id="closePlaceModal">✕</button></div><div id="placeChoices" class="place-choices"></div></div></div></section>
  </details>
  <details class="customize" id="inventoryEditor"><summary>Inventario de cartas</summary><div class="editor-section"><div class="inventory-summary"><span id="inventoryCount">0 cartas</span></div><div id="inventoryList" class="inventory-list"></div></div></details>
+ <details class="customize" id="tradesSection"><summary>Intercambios 🤝</summary>
+  <div class="trade-panel">
+   <h3>Crear intercambio</h3>
+   <div class="trade-form">
+    <label>Nombre del usuario<input id="tradeTargetUsername" type="text" maxlength="20" placeholder="Ej. Agustin"></label>
+    <label>Carta que ofreces<select id="tradeOfferCard"></select></label>
+    <label>Cantidad<input id="tradeOfferQuantity" type="number" min="1" step="1" value="1"></label>
+   </div>
+   <button type="button" id="createTradeButton">ENVIAR SOLICITUD</button>
+   <p id="tradeStatus" class="trade-status" role="status" aria-live="polite">Elige una carta de tu inventario para ofrecer.</p>
+  </div>
+  <div class="trade-panel"><h3>Solicitudes recibidas</h3><div id="incomingTrades" class="trade-list"><p class="buy-note">Cargando...</p></div></div>
+  <div class="trade-panel"><h3>Mis intercambios</h3><div id="outgoingTrades" class="trade-list"><p class="buy-note">Cargando...</p></div></div>
+ </details>
 </details>
 
 <details class="customize" id="cardsSection"><summary>Cartas 🎴</summary>
@@ -194,7 +218,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <details class="customize" id="effectsEditor"><summary>Editor de efectos</summary><div class="editor-section"><h3>Mis efectos</h3><div id="effectIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newEffect">＋ Añadir efecto</button></div><div id="effectForm" class="editor-form" hidden=""></div><div class="editor-grid" style="margin-top:14px"><label class="editor-field">Suerte global (x1 normal)<input id="luckValue" type="number" min="0.01" max="1000" step="0.1" value="1"></label></div></div></details>
  <details class="customize" id="customIndexesEditor"><summary>Editor de Index personalizados</summary><div class="editor-section"><h3>Mis Index</h3><div id="customIndexList" class="card-index"></div><div class="editor-row"><button type="button" id="newCustomIndex">＋ Añadir Index</button></div><div id="customIndexForm" class="editor-form" hidden=""></div></div></details>
 </details>
-<div class="editor-row" style="justify-content:center;margin-top:24px"><button type="button" data-download="">⬇ Re-descargar archivo con mis cartas</button></div>
+
 </main>
 <div class="code-lock" id="codeLock" hidden=""><div class="code-lock-box"><h3>🔒 Acceso protegido</h3><p>Introduce el código de 8 dígitos para entrar.</p><input id="accessCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••••"><div class="code-lock-error" id="codeLockError"></div><div class="code-lock-actions"><button type="button" class="secondary" id="cancelCode">Cancelar</button><button type="button" id="submitCode">Desbloquear</button></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -501,15 +525,6 @@ $("newCustomIndex").addEventListener("click",()=>openCustomIndexForm());
 renderCustomIndexEditor();
 $("customIndexForm").addEventListener("click",e=>{if(e.target.id==="cancelCustomIndex"){$("customIndexForm").hidden=true;return;}if(e.target.id==="saveCustomIndex"){const f=$("customIndexForm"),name=f.querySelector('[name="name"]').value.trim(),color=f.querySelector('[name="color"]').value,animation=f.querySelector('[name="animation"]').value,cards=[...f.querySelectorAll('[name="needed"]:checked')].map(x=>x.value);if(!name||!cards.length){alert("Ponle un título y selecciona al menos una carta.");return;}let x=customIndexes.find(v=>String(v.id)===f.dataset.id);if(!x){x={id:"idx"+Date.now()};customIndexes.push(x);}Object.assign(x,{name,color,animation,cards});selectedIndexVariant="Custom:"+x.id;f.hidden=true;saveConfig();renderCollectionIndexes();renderCustomIndexEditor();}});
 $("customIndexList").addEventListener("click",e=>{const edit=e.target.closest("[data-edit-custom]"),del=e.target.closest("[data-delete-custom]");if(edit){const x=customIndexes.find(v=>String(v.id)===edit.dataset.editCustom);if(x)openCustomIndexForm(x);}if(del){const id=del.dataset.deleteCustom;customIndexes=customIndexes.filter(v=>String(v.id)!==id);if(selectedIndexVariant==="Custom:"+id)selectedIndexVariant="Index";Object.keys(placedCards).filter(k=>k.startsWith("Custom:"+id+"|")).forEach(k=>delete placedCards[k]);saveConfig();renderCollectionIndexes();renderCustomIndexEditor();}});
-$("saveGameButton").addEventListener("click",()=>{
- saveConfig();
- const backup={format:"UGC-SAVE",version:1,game:"Ultimate Geometry Cards",savedAt:new Date().toISOString(),progress:{inventory,collectedSlots,placedCards,selectedIndexVariant}};
- const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Ultimate_Geometry_Cards_partida.json";document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1500);
- const b=$("saveGameButton"),label=b.textContent;b.textContent="¡PARTIDA GUARDADA!";setTimeout(()=>b.textContent=label,1800);
-});
 $("resetEverything").addEventListener("click",()=>{if(!confirm("¿Reestablecer TODO el progreso? Se borrarán los Index completados y las cartas del inventario. Tus cartas, rarezas, efectos y configuraciones se conservarán."))return;inventory=[];collectedSlots=[];placedCards={};selectedIndexVariant="Index";saveConfig();renderInventory();renderCollectionIndexes();$("indexVariantMenu").hidden=true;$("changeIndex").setAttribute("aria-expanded","false");});
 $("closePlaceModal").addEventListener("click",()=>{$("placeCardModal").hidden=true;});
 $("placeCardModal").addEventListener("click",e=>{if(e.target===$("placeCardModal"))$("placeCardModal").hidden=true;});
@@ -662,7 +677,7 @@ renderCardIndex();renderEffectIndex();renderRarityIndex();renderInventory();rend
 
 /* ---------- cuenta y guardado en la nube ---------- */
 const firebaseConfig={apiKey:"AIzaSyCdWHwJbaBgXFNPvt-fIDMKUUdLiuTJn4U",authDomain:"u-g-c-67346.firebaseapp.com",projectId:"u-g-c-67346",storageBucket:"u-g-c-67346.firebasestorage.app",messagingSenderId:"754604372824",appId:"1:754604372824:web:bdf423030619a3657f6b2d"};
-let cloudUser=null,cloudDB=null,cloudReady=false;
+let cloudUser=null,cloudDB=null,cloudReady=false,cloudUsername="",tradeUnsubscribers=[];
 function accountMessage(message){const el=$("accountStatus");if(el)el.textContent=message;}
 function showAccountGate(show){const el=$("accountGate");if(el)el.hidden=!show;}
 function currentProgress(){return {inventory,collectedSlots,placedCards,selectedIndexVariant,savedAt:savedAt||Date.now(),schemaVersion:1};}
@@ -679,7 +694,7 @@ async function saveCloudProgress(showAlert=true){
  if(!cloudUser||!cloudDB){accountMessage("Primero inicia sesión.");return false;}
  try{
   const ref=cloudDB.collection("playerSaves").doc(cloudUser.uid);
-  await ref.set({...currentProgress(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),username:cloudUser.displayName||"Jugador"},{merge:true});
+  await ref.set({...currentProgress(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),username:cloudUsername||"Jugador"},{merge:true});
   accountMessage("Partida guardada en la nube.");
   if(showAlert)alert("¡Partida guardada en la nube!");
   return true;
@@ -749,7 +764,7 @@ async function ensurePublicUsername(user){
 async function handleSignedIn(user){
  cloudUser=user;
  try{
-  const username=await ensurePublicUsername(user);
+  const username=await ensurePublicUsername(user);cloudUsername=username;startTradeListeners();
   const saveRef=cloudDB.collection("playerSaves").doc(user.uid);const snap=await saveRef.get();
   if(snap.exists){
    const remote=snap.data();const localStamp=Number(savedAt)||0;const remoteStamp=Number(remote.savedAt)||0;
@@ -759,8 +774,170 @@ async function handleSignedIn(user){
    }else if(localStamp>remoteStamp){await saveCloudProgress(false);}
   }else{await saveCloudProgress(false);}
   accountMessage("Conectado como @"+username+". Progreso sincronizado.");showAccountGate(false);
- }catch(err){console.error(err);cloudUser=null;showAccountGate(true);accountMessage(err.message||"No se pudo preparar tu cuenta.");}
+ }catch(err){console.error(err);cloudUser=null;cloudUsername="";tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];showAccountGate(true);accountMessage(err.message||"No se pudo preparar tu cuenta.");}
 }
+
+function tradeMessage(message){const el=$("tradeStatus");if(el)el.textContent=message;}
+function tradeKey(entry){return entry.key||((entry.name||"")+"|"+(entry.effects||[]).join("+"));}
+function tradeCardLabel(entry){return (entry.name||"Carta")+(entry.effects&&entry.effects.length?" · "+entry.effects.join(" + "):"")+" (x"+(Number(entry.count)||0)+")";}
+function refreshTradeCardOptions(){
+ const select=$("tradeOfferCard");if(!select)return;
+ const old=select.value;
+ select.innerHTML=inventory.filter(x=>(Number(x.count)||0)>0).map(x=>`<option value="${esc(tradeKey(x))}">${esc(tradeCardLabel(x))}</option>`).join("");
+ if([...select.options].some(o=>o.value===old))select.value=old;
+ if(!select.options.length)select.innerHTML='<option value="">No tienes cartas disponibles</option>';
+}
+function mergeTradeItems(target,items){
+ const out=Array.isArray(target)?target.map(x=>({...x})):[];
+ (items||[]).forEach(item=>{
+  const key=tradeKey(item);let found=out.find(x=>tradeKey(x)===key);
+  if(!found){found={...item,count:0};out.push(found);}
+  found.count=(Number(found.count)||0)+(Number(item.count)||0);
+ });
+ return out.filter(x=>(Number(x.count)||0)>0);
+}
+function removeTradeItems(source,itemKey,quantity){
+ const out=(source||[]).map(x=>({...x}));
+ const entry=out.find(x=>tradeKey(x)===itemKey);
+ if(!entry||(Number(entry.count)||0)<quantity)throw new Error("Ya no tienes esa cantidad de cartas.");
+ entry.count=Number(entry.count)-quantity;
+ return out.filter(x=>(Number(x.count)||0)>0);
+}
+function tradeCardOptions(){
+ return inventory.filter(x=>(Number(x.count)||0)>0).map(x=>`<option value="${esc(tradeKey(x))}">${esc(tradeCardLabel(x))}</option>`).join("")||'<option value="">No tienes cartas disponibles</option>';
+}
+function renderTradeLists(incoming,outgoing){
+ const inc=$("incomingTrades"),out=$("outgoingTrades");
+ if(inc)inc.innerHTML=incoming.length?incoming.map(t=>{
+  const offered=(t.offerItems||[]).map(x=>`${esc(x.name)} ×${Number(x.count)||0}`).join(", ");
+  return `<div class="trade-offer"><strong>@${esc(t.fromUsername||"Jugador")} quiere intercambiar</strong><p>Te ofrece: ${offered}</p><label>Tu carta<select data-trade-card="${esc(t.id)}">${tradeCardOptions()}</select></label><label>Cantidad<input data-trade-qty="${esc(t.id)}" type="number" min="1" step="1" value="1"></label><div class="trade-offer-actions"><button type="button" data-trade-accept="${esc(t.id)}">ACEPTAR Y ENVIAR</button></div></div>`;
+ }).join(""):'<p class="buy-note">No tienes solicitudes pendientes.</p>';
+ if(out)out.innerHTML=outgoing.length?outgoing.map(t=>{
+  const items=(t.offerItems||[]).map(x=>`${esc(x.name)} ×${Number(x.count)||0}`).join(", ");
+  if(t.status==="pending")return `<div class="trade-offer"><strong>Solicitud para @${esc(t.toUsername||"Jugador")}</strong><p>Ofreces: ${items} · Esperando respuesta.</p><div class="trade-offer-actions"><button type="button" class="secondary" data-trade-cancel="${esc(t.id)}">CANCELAR</button></div></div>`;
+  if(t.status==="ready")return `<div class="trade-offer"><strong>@${esc(t.toUsername||"Jugador")} aceptó</strong><p>Recibirás: ${(t.receiverItems||[]).map(x=>`${esc(x.name)} ×${Number(x.count)||0}`).join(", ")}</p><div class="trade-offer-actions"><button type="button" data-trade-claim="${esc(t.id)}">FINALIZAR INTERCAMBIO</button></div></div>`;
+  if(t.status==="completed")return `<div class="trade-offer"><strong>Intercambio completado ✓</strong><p>Con @${esc(t.toUsername||"Jugador")}</p></div>`;
+  if(t.status==="canceled")return `<div class="trade-offer"><strong>Intercambio cancelado</strong><p>Las cartas ofrecidas volvieron a tu inventario.</p></div>`;
+  return "";
+ }).join(""):'<p class="buy-note">Todavía no enviaste solicitudes.</p>';
+}
+function startTradeListeners(){
+ tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];
+ if(!cloudUser||!cloudDB)return;
+ let incoming=[],outgoing=[];
+ const refresh=()=>renderTradeLists(incoming,outgoing);
+ const incomingUnsub=cloudDB.collection("trades").where("toUid","==",cloudUser.uid).onSnapshot(snap=>{
+  incoming=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.status==="pending");
+  refresh();
+ },err=>tradeMessage("No se pudieron cargar las solicitudes: "+(err.code||err.message)));
+ const outgoingUnsub=cloudDB.collection("trades").where("fromUid","==",cloudUser.uid).onSnapshot(snap=>{
+  outgoing=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>["pending","ready","completed","canceled"].includes(t.status));
+  refresh();
+ },err=>tradeMessage("No se pudieron cargar tus intercambios: "+(err.code||err.message)));
+ tradeUnsubscribers.push(incomingUnsub,outgoingUnsub);
+ refreshTradeCardOptions();
+}
+async function createTrade(){
+ if(!cloudUser||!cloudDB){tradeMessage("Inicia sesión primero.");return;}
+ const target=$("tradeTargetUsername").value.trim();
+ const key=$("tradeOfferCard").value;
+ const qty=Number($("tradeOfferQuantity").value);
+ if(!target){tradeMessage("Escribe el nombre del usuario.");return;}
+ if(!Number.isSafeInteger(qty)||qty<1){tradeMessage("Escribe una cantidad válida.");return;}
+ const button=$("createTradeButton");button.disabled=true;tradeMessage("Enviando solicitud...");
+ try{
+  const targetSnap=await cloudDB.collection("usernames").doc(target.toLowerCase()).get();
+  if(!targetSnap.exists)throw new Error("No existe ese usuario.");
+  const toUid=targetSnap.data().uid;
+  if(!toUid||toUid===cloudUser.uid)throw new Error("No puedes intercambiar contigo mismo.");
+  const toProfile=await cloudDB.collection("players").doc(toUid).get();
+  const toUsername=toProfile.exists?toProfile.data().username:target;
+  const saveRef=cloudDB.collection("playerSaves").doc(cloudUser.uid);
+  const tradeRef=cloudDB.collection("trades").doc();
+  let updatedInventory=[];
+  await cloudDB.runTransaction(async tx=>{
+   const snap=await tx.get(saveRef);
+   if(!snap.exists)throw new Error("No se encontró tu partida en la nube.");
+   const data=snap.data(),oldInv=Array.isArray(data.inventory)?data.inventory:[];
+   const chosen=oldInv.find(x=>tradeKey(x)===key);
+   if(!chosen)throw new Error("No tienes esa carta.");
+   const item={...chosen,count:qty};
+   updatedInventory=removeTradeItems(oldInv,key,qty);
+   tx.set(saveRef,{...data,inventory:updatedInventory,savedAt:Date.now(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   tx.set(tradeRef,{fromUid:cloudUser.uid,fromUsername:cloudUsername,toUid,toUsername,offerItems:[item],receiverItems:[],status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdMs:Date.now()});
+  });
+  inventory=updatedInventory;savedAt=Date.now();saveConfig();renderInventory();refreshTradeCardOptions();
+  $("tradeTargetUsername").value="";$("tradeOfferQuantity").value="1";
+  tradeMessage("Solicitud enviada. Las cartas ofrecidas quedaron reservadas hasta que canceles o se complete el intercambio.");
+ }catch(err){console.error(err);tradeMessage(err.message||"No se pudo crear el intercambio.");}
+ finally{button.disabled=false;}
+}
+async function acceptTrade(tradeId){
+ const button=document.querySelector(`[data-trade-accept="${tradeId}"]`);if(button)button.disabled=true;
+ try{
+  const tradeRef=cloudDB.collection("trades").doc(tradeId),saveRef=cloudDB.collection("playerSaves").doc(cloudUser.uid);
+  let updatedInventory=[];
+  await cloudDB.runTransaction(async tx=>{
+   const tradeSnap=await tx.get(tradeRef),saveSnap=await tx.get(saveRef);
+   if(!tradeSnap.exists||!saveSnap.exists)throw new Error("No se encontró el intercambio o tu partida.");
+   const trade=tradeSnap.data();
+   if(trade.toUid!==cloudUser.uid||trade.status!=="pending")throw new Error("Esta solicitud ya no está disponible.");
+   const select=document.querySelector(`[data-trade-card="${tradeId}"]`),qtyInput=document.querySelector(`[data-trade-qty="${tradeId}"]`);
+   const key=select&&select.value,qty=Number(qtyInput&&qtyInput.value);
+   if(!key||!Number.isSafeInteger(qty)||qty<1)throw new Error("Elige una carta y una cantidad válida.");
+   const oldInv=Array.isArray(saveSnap.data().inventory)?saveSnap.data().inventory:[];
+   const chosen=oldInv.find(x=>tradeKey(x)===key);
+   if(!chosen)throw new Error("No tienes esa carta.");
+   const receiverItem={...chosen,count:qty};
+   updatedInventory=mergeTradeItems(removeTradeItems(oldInv,key,qty),trade.offerItems||[]);
+   tx.set(saveRef,{...saveSnap.data(),inventory:updatedInventory,savedAt:Date.now(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   tx.update(tradeRef,{receiverItems:[receiverItem],receiverUid:cloudUser.uid,receiverUsername:cloudUsername,status:"ready",acceptedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  });
+  inventory=updatedInventory;savedAt=Date.now();saveConfig();renderInventory();refreshTradeCardOptions();
+  tradeMessage("Aceptaste el intercambio. El otro jugador debe finalizarlo para recibir tus cartas.");
+ }catch(err){console.error(err);tradeMessage(err.message||"No se pudo aceptar el intercambio.");}
+ finally{if(button)button.disabled=false;}
+}
+async function claimTrade(tradeId){
+ const button=document.querySelector(`[data-trade-claim="${tradeId}"]`);if(button)button.disabled=true;
+ try{
+  const tradeRef=cloudDB.collection("trades").doc(tradeId),saveRef=cloudDB.collection("playerSaves").doc(cloudUser.uid);
+  let updatedInventory=[];
+  await cloudDB.runTransaction(async tx=>{
+   const tradeSnap=await tx.get(tradeRef),saveSnap=await tx.get(saveRef);
+   if(!tradeSnap.exists||!saveSnap.exists)throw new Error("No se encontró el intercambio o tu partida.");
+   const trade=tradeSnap.data();
+   if(trade.fromUid!==cloudUser.uid||trade.status!=="ready")throw new Error("Este intercambio todavía no puede finalizarse.");
+   const oldInv=Array.isArray(saveSnap.data().inventory)?saveSnap.data().inventory:[];
+   updatedInventory=mergeTradeItems(oldInv,trade.receiverItems||[]);
+   tx.set(saveRef,{...saveSnap.data(),inventory:updatedInventory,savedAt:Date.now(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   tx.update(tradeRef,{status:"completed",completedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  });
+  inventory=updatedInventory;savedAt=Date.now();saveConfig();renderInventory();refreshTradeCardOptions();
+  tradeMessage("¡Intercambio completado! Las cartas ya están en ambos inventarios.");
+ }catch(err){console.error(err);tradeMessage(err.message||"No se pudo finalizar el intercambio.");}
+ finally{if(button)button.disabled=false;}
+}
+async function cancelTrade(tradeId){
+ const button=document.querySelector(`[data-trade-cancel="${tradeId}"]`);if(button)button.disabled=true;
+ try{
+  const tradeRef=cloudDB.collection("trades").doc(tradeId),saveRef=cloudDB.collection("playerSaves").doc(cloudUser.uid);
+  let updatedInventory=[];
+  await cloudDB.runTransaction(async tx=>{
+   const tradeSnap=await tx.get(tradeRef),saveSnap=await tx.get(saveRef);
+   if(!tradeSnap.exists||!saveSnap.exists)throw new Error("No se encontró el intercambio o tu partida.");
+   const trade=tradeSnap.data();
+   if(trade.fromUid!==cloudUser.uid||trade.status!=="pending")throw new Error("Ya no puedes cancelar esta solicitud.");
+   updatedInventory=mergeTradeItems(saveSnap.data().inventory||[],trade.offerItems||[]);
+   tx.set(saveRef,{...saveSnap.data(),inventory:updatedInventory,savedAt:Date.now(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   tx.update(tradeRef,{status:"canceled",canceledAt:firebase.firestore.FieldValue.serverTimestamp()});
+  });
+  inventory=updatedInventory;savedAt=Date.now();saveConfig();renderInventory();refreshTradeCardOptions();
+  tradeMessage("Solicitud cancelada. Tus cartas volvieron al inventario.");
+ }catch(err){console.error(err);tradeMessage(err.message||"No se pudo cancelar la solicitud.");}
+ finally{if(button)button.disabled=false;}
+}
+
 const ADMIN_EMAIL="lemeselian91@gmail.com";
 function grantStatus(message){const el=$("grantStatus");if(el)el.textContent=message;}
 function refreshGrantOptions(){
@@ -812,7 +989,10 @@ try{
   cloudDB=firebase.firestore();cloudReady=true;
   refreshGrantOptions();
   $("grantCardButton").addEventListener("click",grantCardToPlayer);
-  firebase.auth().onAuthStateChanged(user=>{if(user){const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);}else{cloudUser=null;const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
+  $("createTradeButton").addEventListener("click",createTrade);
+  $("incomingTrades").addEventListener("click",e=>{const b=e.target.closest("[data-trade-accept]");if(b)acceptTrade(b.dataset.tradeAccept);});
+  $("outgoingTrades").addEventListener("click",e=>{const c=e.target.closest("[data-trade-cancel]"),f=e.target.closest("[data-trade-claim]");if(c)cancelTrade(c.dataset.tradeCancel);if(f)claimTrade(f.dataset.tradeClaim);});
+  firebase.auth().onAuthStateChanged(user=>{if(user){const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);}else{cloudUser=null;cloudUsername="";tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
   $("emailStart").addEventListener("click",startWithEmail);
   finishEmailLinkSignIn();
   $("saveGameButton").addEventListener("click",async()=>{saveConfig();await saveCloudProgress(true);});
