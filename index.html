@@ -8,8 +8,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}*::selection{background:transparent}button,.pack-wrap,.card{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#29304c 0%,#10131c 58%);color:var(--text);font-family:system-ui,Arial,sans-serif}
 main{width:min(1000px,100%);margin:auto;padding:24px 16px 40px}
-header{margin:0 0 18px;position:relative;min-height:54px;padding-right:110px}
-.pack-counter{position:absolute;right:0;top:0;padding:8px 11px;border:1px solid #ffffff30;border-radius:11px;background:#111827;color:#f4f6ff;font-size:14px;font-weight:850;white-space:nowrap}
+header{margin:0 0 18px}
 h1{font-size:13px;font-weight:800;letter-spacing:1.5px;margin:0;color:#c8c1ff;text-transform:uppercase}
 button{border:0;border-radius:12px;padding:13px 20px;background:var(--accent);color:#fff;font-size:15px;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #0003}
 button.secondary{background:#343d54}
@@ -142,9 +141,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .code-lock[hidden]{display:none!important}.code-lock{position:fixed;inset:0;z-index:9000;background:#030712df;display:flex;align-items:center;justify-content:center;padding:18px}
 .code-lock-box{width:min(360px,100%);background:#171d2b;border:1px solid #ffffff30;border-radius:18px;padding:20px;box-shadow:0 20px 70px #000b;text-align:center}
 .code-lock-box h3{margin:0 0 8px}.code-lock-box p{color:#aeb8ce;margin:0 0 14px}.code-lock-box input{width:100%;box-sizing:border-box;background:#0e1420;color:white;border:1px solid #ffffff35;border-radius:10px;padding:13px;font-size:20px;letter-spacing:5px;text-align:center}.code-lock-actions{display:flex;gap:9px;justify-content:center;margin-top:14px}.code-lock-error{color:#ff7887;min-height:20px;font-size:13px;margin-top:8px}
+
+.account-gate{position:fixed;inset:0;z-index:99999;background:#090c14f2;display:flex;align-items:center;justify-content:center;padding:20px}.account-gate[hidden]{display:none}.account-box{width:min(420px,100%);padding:25px;border:1px solid #ffffff28;border-radius:20px;background:#1a2030;text-align:center;box-shadow:0 20px 70px #0009}.account-box h2{margin:0 0 10px;font-size:22px}.account-box p{color:#b9c2d7}.account-status{font-size:13px;min-height:20px}.account-box button{width:100%;margin-top:10px}
 </style></head>
-<body><main>
-<header><h1>Card opener</h1><div class="pack-counter" id="packCounter">Sobre #0</div><button type="button" data-download="" style="margin-top:10px">⬇ Re-descargar archivo con mis cartas</button></header>
+<body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Inicia sesión para guardar tu progreso en la nube.</p><button id="googleLogin" type="button">Continuar con Google</button><p id="accountStatus" class="account-status">Tus cartas locales no se borrarán.</p></div></div>
+<main>
+<header><h1>Card opener</h1><button type="button" data-download="" style="margin-top:10px">⬇ Re-descargar archivo con mis cartas</button></header>
 
 <section class="stage">
  <div class="pack-area" id="packArea">
@@ -166,7 +168,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  </div>
 </section>
 
-<details class="customize" id="collectionSection"><summary>Colección</summary><div class="reset-progress-row"><button type="button" class="reset-progress" id="resetEverything">Reestablecer TODO</button></div>
+<details class="customize" id="collectionSection"><summary>Colección</summary><div class="reset-progress-row"><button type="button" id="saveGameButton">GUARDAR PARTIDA</button><button type="button" class="reset-progress" id="resetEverything">Reestablecer TODO</button></div>
  <details class="customize" id="indexEditor"><summary>Index 📖</summary>
   <section class="collection-index"><div class="index-switch"><h2 id="activeIndexTitle">INDEX 📖</h2><div class="index-picker"><button type="button" id="changeIndex" aria-expanded="false">Cambiar</button><div id="indexVariantMenu" class="index-picker-menu" hidden=""></div></div></div><p class="index-intro">Completa los álbumes colocando las cartas clásicas del 001 al 022.</p><div id="collectionIndexes"></div><div id="placeCardModal" class="place-modal" hidden=""><div class="place-dialog"><div class="place-dialog-head"><strong id="placeDialogTitle">Elegir carta</strong><button type="button" class="secondary" id="closePlaceModal">✕</button></div><div id="placeChoices" class="place-choices"></div></div></div></section>
  </details>
@@ -174,6 +176,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </details>
 
 <details class="customize" id="cardsSection"><summary>Cartas 🎴</summary>
+ <section id="adminGrantPanel" class="editor-section" hidden style="border:1px solid #d5a62e;border-radius:12px;padding:14px;margin:12px 0">
+  <h3>🎁 Otorgar carta a usuario</h3>
+  <p>Solo el administrador puede enviar cartas.</p>
+  <div class="editor-grid">
+   <label class="editor-field">Usuario destinatario<input id="grantUsername" type="text" autocomplete="off" placeholder="Ej. Agustin"></label>
+   <label class="editor-field">Carta<select id="grantCard"></select></label>
+   <label class="editor-field">Cantidad<input id="grantQuantity" type="number" min="1" step="1" value="1"></label>
+   <label class="editor-field">Efectos (puedes elegir varios)<select id="grantEffect" multiple size="4"></select></label>
+  </div>
+  <div class="editor-row"><button type="button" id="grantCardButton">OTORGAR CARTA</button></div>
+  <p id="grantStatus" role="status" aria-live="polite"></p>
+ </section>
  <details class="customize" id="cardsEditor"><summary>Editor de cartas</summary>
   <div class="editor-section"><h3>Mis cartas</h3><div id="cardIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newCard">＋ Añadir carta nueva</button></div><div id="cardForm" class="editor-form" hidden=""></div></div></details>
  <details class="customize" id="raritiesEditor"><summary>Editor de rarezas</summary><div class="editor-section"><h3>Mis rarezas</h3><div id="rarityIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newRarity">＋ Añadir rareza</button></div><div id="rarityForm" class="editor-form" hidden=""></div></div></details>
@@ -183,17 +197,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="editor-row" style="justify-content:center;margin-top:24px"><button type="button" data-download="">⬇ Re-descargar archivo con mis cartas</button></div>
 </main>
 <div class="code-lock" id="codeLock" hidden=""><div class="code-lock-box"><h3>🔒 Acceso protegido</h3><p>Introduce el código de 8 dígitos para entrar.</p><input id="accessCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••••"><div class="code-lock-error" id="codeLockError"></div><div class="code-lock-actions"><button type="button" class="secondary" id="cancelCode">Cancelar</button><button type="button" id="submitCode">Desbloquear</button></div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const PRISTINE=document.documentElement.outerHTML;
 const $=id=>document.getElementById(id);
 const KEY="cardOppenerConfig";
 const RAINBOW=["#ff3d5a","#ffbd35","#4dff8a","#38dfff","#a56bff","#ff3d9b"];
-let pool=[],rarities=[],effects=[],customIndexes=[],luck=1,savedAt=0,inventory=[],collectedSlots=[],placedCards={},packCount=0,sourceExportId="",pendingPlacementKey="",selectedIndexVariant="Index";
+let pool=[],rarities=[],effects=[],customIndexes=[],luck=1,savedAt=0,inventory=[],collectedSlots=[],placedCards={},sourceExportId="",pendingPlacementKey="",selectedIndexVariant="Index";
 let current=[],revealed=0,cutting=false,points=[],opened=false,effectTimers=[];
 
-function saveConfig(){
- savedAt=Date.now();
- try{localStorage.setItem(KEY,JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory,collectedSlots,placedCards,packCount,selectedIndexVariant,savedAt,sourceExportId}));}catch(e){}
+function saveConfig(updateTimestamp=true){
+ if(updateTimestamp)savedAt=Date.now();
+ try{localStorage.setItem(KEY,JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory,collectedSlots,placedCards,selectedIndexVariant,savedAt,sourceExportId}));}catch(e){}
 }
 (function loadConfig(){
  let stored=null,emb=null;
@@ -209,19 +226,17 @@ function saveConfig(){
   if(Array.isArray(definitions.customIndexes))customIndexes=definitions.customIndexes;
   if(Number.isFinite(Number(definitions.luck)))luck=Number(definitions.luck);
  }
- const progress=stored||emb;
+ const progress=stored||{};
  if(progress){
   selectedIndexVariant=progress.selectedIndexVariant||"Index";
   if(Array.isArray(progress.inventory))inventory=progress.inventory;
   if(Array.isArray(progress.collectedSlots))collectedSlots=progress.collectedSlots;
   if(progress.placedCards&&typeof progress.placedCards==="object")placedCards=progress.placedCards;
-  packCount=Math.max(0,Math.floor(Number(progress.packCount)||0));
   savedAt=progress.savedAt||0;
  }
  sourceExportId="";
- updatePackCounter();
- // Guarda la combinación: contenido nuevo + progreso individual conservado.
- saveConfig();
+ // Guarda la combinación sin fingir que el progreso cambió al abrir la página.
+ saveConfig(false);
  $("luckValue").value=luck;
 })();
 
@@ -287,7 +302,7 @@ function clipPolygon(line,keepLeft){
  return out.length?out:poly;
 }
 function cutOpen(){
- if(opened)return;opened=true;packCount++;updatePackCounter();saveConfig();sound("cut");
+ if(opened)return;opened=true;sound("cut");
  const pack=$("pack");
  for(const [cls,keep] of [["split-a",true],["split-b",false]]){
   const piece=document.createElement("div");piece.className="pack-piece "+cls;
@@ -412,7 +427,6 @@ function renderInventory(){
  list.querySelectorAll("[data-inv-effect]").forEach(el=>{const fx=effects.find(z=>z.name===el.dataset.invEffect);if(fx)styleText(el,fx.nameColor,fx.nameAnimation,fx.nameAnimation==="rainbow");});
  renderCollectionIndexes();
 }
-function updatePackCounter(){const el=$("packCounter");if(el)el.textContent=`Sobre #${packCount}`;}
 function startPack(){
  if(pool.length<5){alert("Añade al menos 5 cartas en el editor para abrir el sobre.");return false;}
  saveConfig();sound("buy");
@@ -487,6 +501,15 @@ $("newCustomIndex").addEventListener("click",()=>openCustomIndexForm());
 renderCustomIndexEditor();
 $("customIndexForm").addEventListener("click",e=>{if(e.target.id==="cancelCustomIndex"){$("customIndexForm").hidden=true;return;}if(e.target.id==="saveCustomIndex"){const f=$("customIndexForm"),name=f.querySelector('[name="name"]').value.trim(),color=f.querySelector('[name="color"]').value,animation=f.querySelector('[name="animation"]').value,cards=[...f.querySelectorAll('[name="needed"]:checked')].map(x=>x.value);if(!name||!cards.length){alert("Ponle un título y selecciona al menos una carta.");return;}let x=customIndexes.find(v=>String(v.id)===f.dataset.id);if(!x){x={id:"idx"+Date.now()};customIndexes.push(x);}Object.assign(x,{name,color,animation,cards});selectedIndexVariant="Custom:"+x.id;f.hidden=true;saveConfig();renderCollectionIndexes();renderCustomIndexEditor();}});
 $("customIndexList").addEventListener("click",e=>{const edit=e.target.closest("[data-edit-custom]"),del=e.target.closest("[data-delete-custom]");if(edit){const x=customIndexes.find(v=>String(v.id)===edit.dataset.editCustom);if(x)openCustomIndexForm(x);}if(del){const id=del.dataset.deleteCustom;customIndexes=customIndexes.filter(v=>String(v.id)!==id);if(selectedIndexVariant==="Custom:"+id)selectedIndexVariant="Index";Object.keys(placedCards).filter(k=>k.startsWith("Custom:"+id+"|")).forEach(k=>delete placedCards[k]);saveConfig();renderCollectionIndexes();renderCustomIndexEditor();}});
+$("saveGameButton").addEventListener("click",()=>{
+ saveConfig();
+ const backup={format:"UGC-SAVE",version:1,game:"Ultimate Geometry Cards",savedAt:new Date().toISOString(),progress:{inventory,collectedSlots,placedCards,selectedIndexVariant}};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="Ultimate_Geometry_Cards_partida.json";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const b=$("saveGameButton"),label=b.textContent;b.textContent="¡PARTIDA GUARDADA!";setTimeout(()=>b.textContent=label,1800);
+});
 $("resetEverything").addEventListener("click",()=>{if(!confirm("¿Reestablecer TODO el progreso? Se borrarán los Index completados y las cartas del inventario. Tus cartas, rarezas, efectos y configuraciones se conservarán."))return;inventory=[];collectedSlots=[];placedCards={};selectedIndexVariant="Index";saveConfig();renderInventory();renderCollectionIndexes();$("indexVariantMenu").hidden=true;$("changeIndex").setAttribute("aria-expanded","false");});
 $("closePlaceModal").addEventListener("click",()=>{$("placeCardModal").hidden=true;});
 $("placeCardModal").addEventListener("click",e=>{if(e.target===$("placeCardModal"))$("placeCardModal").hidden=true;});
@@ -626,7 +649,7 @@ function downloadGame(){
  saveConfig();
  const exportId="cardopener-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
  // La versión publicada lleva solo el contenido global; nunca el inventario del administrador.
- const cfg=JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory:[],collectedSlots:[],placedCards:{},packCount:0,selectedIndexVariant:"Index",savedAt:Date.now(),exportId}).replace(/</g,"\\u003c");
+ const cfg=JSON.stringify({pool,effects,rarities,customIndexes,luck,inventory:[],collectedSlots:[],placedCards:{},selectedIndexVariant:"Index",savedAt:Date.now(),exportId}).replace(/</g,"\\u003c");
  const re=/(<script type="application\/json" id="embeddedConfig">)[\s\S]*?(<\/script>)/;
  if(!re.test(PRISTINE)){alert("No se pudo preparar la copia del archivo.");return;}
  const html="<!DOCTYPE html>\n"+PRISTINE.replace(re,(m,a,b)=>a+cfg+b);
@@ -636,4 +659,130 @@ function downloadGame(){
 }
 
 renderCardIndex();renderEffectIndex();renderRarityIndex();renderInventory();renderCollectionIndexes();$("packArea").style.display="flex";$("packWrap").hidden=false;$("pack").style.opacity="1";$("hint").style.display="block";$("cardsArea").classList.remove("show");
+
+/* ---------- cuenta y guardado en la nube ---------- */
+const firebaseConfig={apiKey:"AIzaSyCdWHwJbaBgXFNPvt-fIDMKUUdLiuTJn4U",authDomain:"u-g-c-67346.firebaseapp.com",projectId:"u-g-c-67346",storageBucket:"u-g-c-67346.firebasestorage.app",messagingSenderId:"754604372824",appId:"1:754604372824:web:bdf423030619a3657f6b2d"};
+let cloudUser=null,cloudDB=null,cloudReady=false;
+function accountMessage(message){const el=$("accountStatus");if(el)el.textContent=message;}
+function showAccountGate(show){const el=$("accountGate");if(el)el.hidden=!show;}
+function currentProgress(){return {inventory,collectedSlots,placedCards,selectedIndexVariant,savedAt:savedAt||Date.now(),schemaVersion:1};}
+function applyCloudProgress(data){
+ if(!data||typeof data!=="object")return;
+ if(Array.isArray(data.inventory))inventory=data.inventory;
+ if(Array.isArray(data.collectedSlots))collectedSlots=data.collectedSlots;
+ if(data.placedCards&&typeof data.placedCards==="object")placedCards=data.placedCards;
+ if(typeof data.selectedIndexVariant==="string")selectedIndexVariant=data.selectedIndexVariant;
+ savedAt=Number(data.savedAt)||Date.now();
+ saveConfig(false);renderInventory();renderCollectionIndexes();
+}
+async function saveCloudProgress(showAlert=true){
+ if(!cloudUser||!cloudDB){accountMessage("Primero inicia sesión.");return false;}
+ try{
+  const ref=cloudDB.collection("playerSaves").doc(cloudUser.uid);
+  await ref.set({...currentProgress(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),username:cloudUser.displayName||"Jugador"},{merge:true});
+  accountMessage("Partida guardada en la nube.");
+  if(showAlert)alert("¡Partida guardada en la nube!");
+  return true;
+ }catch(err){console.error(err);accountMessage("No se pudo guardar: "+(err.code||err.message));return false;}
+}
+async function signInGoogle(){
+ try{
+  accountMessage("Conectando con Google...");
+  const provider=new firebase.auth.GoogleAuthProvider();
+  await firebase.auth().signInWithRedirect(provider);
+ }catch(err){console.error(err);accountMessage(err.code==="auth/unauthorized-domain"?"Agrega este dominio en Firebase Authentication → Settings → Authorized domains.":err.code==="auth/operation-not-allowed"?"Activa el proveedor Google en Authentication → Sign-in method.":"No se pudo iniciar sesión: "+(err.code||err.message));}
+}
+async function ensurePublicUsername(user){
+ const profileRef=cloudDB.collection("players").doc(user.uid);
+ const profile=await profileRef.get();
+ if(profile.exists&&profile.data().username)return profile.data().username;
+ let username="";
+ while(!/^[A-Za-z0-9_]{3,20}$/.test(username)){
+  username=prompt("Elige tu nombre de usuario (3 a 20 letras, números o _):")||"";
+  if(username==="")throw new Error("Necesitas elegir un nombre de usuario para entrar.");
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){alert("Usa entre 3 y 20 caracteres: letras, números o _.");continue;}
+  const key=username.toLowerCase();
+  try{
+   await cloudDB.runTransaction(async tx=>{
+    const nameRef=cloudDB.collection("usernames").doc(key);const nameSnap=await tx.get(nameRef);
+    if(nameSnap.exists&&nameSnap.data().uid!==user.uid)throw new Error("Ese nombre ya está ocupado. Elige otro.");
+    tx.set(nameRef,{uid:user.uid,username:username,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    tx.set(profileRef,{uid:user.uid,username:username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   });
+   return username;
+  }catch(err){alert(err.message||"No se pudo registrar el nombre.");username="";}
+ }
+ return username;
+}
+async function handleSignedIn(user){
+ cloudUser=user;
+ try{
+  const username=await ensurePublicUsername(user);
+  const saveRef=cloudDB.collection("playerSaves").doc(user.uid);const snap=await saveRef.get();
+  if(snap.exists){
+   const remote=snap.data();const localStamp=Number(savedAt)||0;const remoteStamp=Number(remote.savedAt)||0;
+   if(remoteStamp>localStamp){
+    try{localStorage.setItem(KEY+"_backup_before_cloud",localStorage.getItem(KEY)||"");}catch(e){}
+    applyCloudProgress(remote);
+   }else if(localStamp>remoteStamp){await saveCloudProgress(false);}
+  }else{await saveCloudProgress(false);}
+  accountMessage("Conectado como @"+username+". Progreso sincronizado.");showAccountGate(false);
+ }catch(err){console.error(err);cloudUser=null;await firebase.auth().signOut();showAccountGate(true);accountMessage(err.message||"No se pudo preparar tu cuenta.");}
+}
+const ADMIN_UID="THuTYcwjStRk9VjN3kPIoRSsTQL2";
+function grantStatus(message){const el=$("grantStatus");if(el)el.textContent=message;}
+function refreshGrantOptions(){
+ const cardSelect=$("grantCard"),effectSelect=$("grantEffect");if(!cardSelect||!effectSelect)return;
+ const previousCard=cardSelect.value,previousEffect=[...effectSelect.selectedOptions].map(o=>o.value).join(",");
+ cardSelect.innerHTML=pool.map((card,i)=>`<option value="${i}">${esc(card.name)} · ${esc(card.rarity||"Sin rareza")}</option>`).join("");
+ effectSelect.innerHTML=effects.map((effect,i)=>`<option value="${i}">${esc(effect.name)}</option>`).join("");
+ if([...cardSelect.options].some(o=>o.value===previousCard))cardSelect.value=previousCard;
+ if(previousEffect)for(const option of effectSelect.options)option.selected=previousEffect.split(",").includes(option.value);
+}
+async function grantCardToPlayer(){
+ if(!cloudUser||cloudUser.uid!==ADMIN_UID){grantStatus("Acceso denegado.");return;}
+ const username=$("grantUsername").value.trim();
+ const quantity=Number($("grantQuantity").value);
+ const card=pool[Number($("grantCard").value)];
+ refreshGrantOptions();
+ const applied=[...$("grantEffect").selectedOptions].map(option=>effects[Number(option.value)]).filter(Boolean).map(x=>JSON.parse(JSON.stringify(x)));
+ if(!username){grantStatus("Escribe el nombre del usuario.");return;}
+ if(!Number.isSafeInteger(quantity)||quantity<1||quantity>1000000){grantStatus("La cantidad debe ser un entero entre 1 y 1.000.000.");return;}
+ if(!card){grantStatus("Selecciona una carta válida.");return;}
+ const button=$("grantCardButton");button.disabled=true;grantStatus("Enviando carta...");
+ try{
+  const usernameKey=username.toLowerCase();
+  const nameSnap=await cloudDB.collection("usernames").doc(usernameKey).get();
+  if(!nameSnap.exists)throw new Error("No existe ese usuario.");
+  const recipientUid=nameSnap.data().uid;
+  if(!recipientUid)throw new Error("El usuario no tiene una cuenta válida.");
+  const saveRef=cloudDB.collection("playerSaves").doc(recipientUid);
+  await cloudDB.runTransaction(async tx=>{
+   const snap=await tx.get(saveRef);
+   const oldData=snap.exists?snap.data():{};
+   const nextInventory=Array.isArray(oldData.inventory)?oldData.inventory.map(x=>({...x})):[];
+   const effectNames=applied.map(x=>x.name).filter(Boolean);
+   const key=card.name+"|"+effectNames.join("+");
+   let entry=nextInventory.find(x=>x.key===key);
+   if(!entry){entry={key,name:card.name,effects:effectNames,image:card.image||"",rarity:card.rarity||"",count:0,cardData:JSON.parse(JSON.stringify(card)),appliedData:JSON.parse(JSON.stringify(applied))};nextInventory.push(entry);}
+   entry.count=(Number(entry.count)||0)+quantity;
+   entry.cardData=JSON.parse(JSON.stringify(card));entry.appliedData=JSON.parse(JSON.stringify(applied));
+   tx.set(saveRef,{...oldData,inventory:nextInventory,savedAt:Date.now(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),username:username},{merge:true});
+  });
+  grantStatus(`¡Listo! ${card.name} ×${quantity} enviado a @${username}.`);
+  $("grantQuantity").value="1";
+ }catch(err){console.error(err);grantStatus(err.message||"No se pudo otorgar la carta.");}
+ finally{button.disabled=false;}
+}
+try{
+ if(typeof firebase!=="undefined"&&firebase.apps.length===0)firebase.initializeApp(firebaseConfig);
+ if(typeof firebase!=="undefined"){
+  cloudDB=firebase.firestore();cloudReady=true;
+  refreshGrantOptions();
+  $("grantCardButton").addEventListener("click",grantCardToPlayer);
+  firebase.auth().onAuthStateChanged(user=>{if(user){const panel=$("adminGrantPanel");if(panel)panel.hidden=user.uid!==ADMIN_UID;handleSignedIn(user);}else{cloudUser=null;const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Inicia sesión para entrar y guardar tu partida.");}});
+  $("googleLogin").addEventListener("click",signInGoogle);
+  $("saveGameButton").addEventListener("click",async()=>{saveConfig();await saveCloudProgress(true);});
+ }
+}catch(err){console.error(err);accountMessage("Firebase no pudo iniciarse. Revisa la configuración.");}
 </script></body></html>
