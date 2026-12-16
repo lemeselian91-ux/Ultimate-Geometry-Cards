@@ -594,7 +594,7 @@ document.addEventListener("click",e=>{
  const add=closest("[data-add-grad]");
  if(add){const key=add.dataset.addGrad,box=add.parentElement.querySelector(`[data-gradient-colors="${key}"]`),inp=document.createElement("input");inp.type="color";inp.value="#ff0000";inp.setAttribute("data-grad-color",key);box.appendChild(inp);const sel=add.parentElement.querySelector("[data-gradient-type]");if(sel)sel.value="gradient";return;}
  const dc=closest("[data-delete-card]"),ec=closest("[data-edit-card]");
- if(dc){pool.splice(Number(dc.dataset.deleteCard),1);saveConfig();renderCardIndex();return;}
+ if(dc){pool.splice(Number(dc.dataset.deleteCard),1);saveConfig();renderCardIndex();refreshGrantOptions();return;}
  if(ec){const i=Number(ec.dataset.editCard);openCardForm(pool[i],i);return;}
  const de=closest("[data-delete-effect]"),ee=closest("[data-edit-effect]");
  if(de){effects.splice(Number(de.dataset.deleteEffect),1);saveConfig();renderEffectIndex();renderCollectionIndexes();return;}
@@ -619,7 +619,7 @@ document.addEventListener("click",e=>{
   const obj={name:v("name").trim()||"Carta sin nombre",rarity:v("rarity")||"",number:v("number").trim(),chance:Math.max(1,Number(v("chance"))||1),image:v("image").trim(),description:v("description"),nameColor:makeGradientValue("nameColor",f),bodyColor:makeGradientValue("bodyColor",f),stars:Math.max(1,Math.min(30,Number(v("stars"))||1)),pixels:r?!!r.pixels:false,bodyAnimation:v("bodyAnimation")==="rainbow"?"none":v("bodyAnimation"),bodyRainbow:v("bodyAnimation")==="rainbow",nameAnimation:v("nameAnimation")==="rainbow"?"none":v("nameAnimation"),rainbow:v("nameAnimation")==="rainbow"};
   const i=Number(f.dataset.index);
   if(i<0)pool.push(obj);else pool[i]=obj;
-  f.hidden=true;saveConfig();renderCardIndex();renderCollectionIndexes();
+  f.hidden=true;saveConfig();renderCardIndex();renderCollectionIndexes();refreshGrantOptions();
  }
  if(T.id==="saveEffect"){
   const f=$("effectForm"),v=n=>f.querySelector(`[name="${n}"]`).value;
@@ -627,7 +627,7 @@ document.addEventListener("click",e=>{
   const obj={name:v("name").trim()||"Efecto",nameColor:makeGradientValue("nameColor",f),nameAnimation:v("nameAnimation")||"none",chance:Math.max(1,Number(v("chance"))||1),target:v("target"),cards:[...f.querySelector('[name="cards"]').selectedOptions].map(o=>o.value),bodyColor:makeGradientValue("bodyColor",f),bodyAnimation:bodyAnim==="rainbow"?"none":bodyAnim,bodyRainbow:bodyAnim==="rainbow",stars:Math.max(0,Math.min(30,Number(v("stars"))||0)),descriptionExtra:f.querySelector('[name="descriptionExtra"]').value,pixels:v("pixels")==="true",pixelSymbol:v("pixelSymbol")||"✦",pixelsPerSecond:Math.max(0,Math.min(60,Number(v("pixelsPerSecond"))||0)),symbolsPerPixel:Math.max(1,Math.min(20,Number(v("symbolsPerPixel"))||1))};
   const i=Number(f.dataset.index);
   if(i<0)effects.push(obj);else effects[i]=obj;
-  f.hidden=true;saveConfig();renderEffectIndex();renderCollectionIndexes();
+  f.hidden=true;saveConfig();renderEffectIndex();renderCollectionIndexes();refreshGrantOptions();
  }
 });
 
