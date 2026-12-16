@@ -154,9 +154,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .trade-status{font-size:12px;min-height:18px;color:#b9c2d7;margin-top:8px}
 @media(max-width:520px){.trade-form{grid-template-columns:1fr}}
 </style></head>
-<body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Escribe tu correo y el nombre que usarás en el juego.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="emailStart" type="button">Empezar</button><p id="accountStatus" class="account-status">Te enviaremos un enlace para confirmar tu correo. No necesitas contraseña.</p></div></div>
+<body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Correo, nombre de usuario y contraseña.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="createAccount" type="button">Crear cuenta</button><button id="loginAccount" type="button" class="secondary">Iniciar sesión</button><p id="accountStatus" class="account-status">No se envía ningún correo. Tu progreso se guarda en tu cuenta.</p></div></div>
 <main>
-<header><h1>Card opener</h1></header>
+<header><h1>Card opener</h1><button type="button" id="setPasswordButton" class="secondary" hidden>CONFIGURAR CONTRASEÑA DE MI CUENTA</button></header>
 
 <section class="stage">
  <div class="pack-area" id="packArea">
@@ -218,7 +218,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <details class="customize" id="effectsEditor"><summary>Editor de efectos</summary><div class="editor-section"><h3>Mis efectos</h3><div id="effectIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newEffect">＋ Añadir efecto</button></div><div id="effectForm" class="editor-form" hidden=""></div><div class="editor-grid" style="margin-top:14px"><label class="editor-field">Suerte global (x1 normal)<input id="luckValue" type="number" min="0.01" max="1000" step="0.1" value="1"></label></div></div></details>
  <details class="customize" id="customIndexesEditor"><summary>Editor de Index personalizados</summary><div class="editor-section"><h3>Mis Index</h3><div id="customIndexList" class="card-index"></div><div class="editor-row"><button type="button" id="newCustomIndex">＋ Añadir Index</button></div><div id="customIndexForm" class="editor-form" hidden=""></div></div></details>
 </details>
-
+<div class="editor-row" style="justify-content:center;margin-top:24px"><button type="button" data-download="">⬇ Re-descargar archivo con mis cartas</button></div>
 </main>
 <div class="code-lock" id="codeLock" hidden=""><div class="code-lock-box"><h3>🔒 Acceso protegido</h3><p>Introduce el código de 8 dígitos para entrar.</p><input id="accessCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••••"><div class="code-lock-error" id="codeLockError"></div><div class="code-lock-actions"><button type="button" class="secondary" id="cancelCode">Cancelar</button><button type="button" id="submitCode">Desbloquear</button></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -700,34 +700,41 @@ async function saveCloudProgress(showAlert=true){
   return true;
  }catch(err){console.error(err);accountMessage("No se pudo guardar: "+(err.code||err.message));return false;}
 }
-async function startWithEmail(){
+async function createEmailPasswordAccount(){
  const email=$("accountEmail").value.trim().toLowerCase();
  const username=$("accountUsername").value.trim();
+ const password=$("accountPassword").value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){accountMessage("Escribe un correo electrónico válido.");return;}
  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){accountMessage("El nombre debe tener entre 3 y 20 caracteres: letras, números o _.");return;}
+ if(password.length<6){accountMessage("La contraseña debe tener al menos 6 caracteres.");return;}
  try{
   localStorage.setItem("ugcUsernameForSignIn",username);
-  const currentUser=firebase.auth().currentUser;
-  if(currentUser&&String(currentUser.email||"").toLowerCase()===email){
-   accountMessage("Preparando tu cuenta...");
-   await handleSignedIn(currentUser);
-   return;
-  }
-  if(currentUser)await firebase.auth().signOut();
-  accountMessage("Enviando enlace a tu correo...");
-  localStorage.setItem("ugcEmailForSignIn",email);
-  const actionCodeSettings={url:window.location.origin+window.location.pathname,handleCodeInApp:true};
-  await firebase.auth().sendSignInLinkToEmail(email,actionCodeSettings);
-  accountMessage("¡Enlace enviado! Abre tu correo y toca el enlace para entrar. Vuelve a este mismo navegador.");
+  const nameSnap=await cloudDB.collection("usernames").doc(username.toLowerCase()).get();
+  if(nameSnap.exists)throw new Error("Ese nombre de usuario ya está ocupado.");
+  accountMessage("Creando cuenta...");
+  await firebase.auth().createUserWithEmailAndPassword(email,password);
+  accountMessage("Cuenta creada. Cargando tu partida...");
  }catch(err){
   console.error(err);
-  const messages={
-   "auth/unauthorized-domain":"Este dominio no está autorizado en Firebase Authentication → Settings → Authorized domains.",
-   "auth/operation-not-allowed":"Activa Email/Password y el acceso por enlace de correo en Firebase Authentication.",
-   "auth/invalid-email":"El correo no es válido.",
-   "auth/too-many-requests":"Demasiados intentos. Espera un poco y vuelve a probar."
-  };
-  accountMessage("No se pudo enviar el enlace: "+(messages[err.code]||err.code||err.message));
+  const messages={"auth/email-already-in-use":"Ese correo ya tiene una cuenta. Si esa cuenta se creó con el enlace antiguo, entra desde un dispositivo donde siga abierta y configura una contraseña.","auth/weak-password":"La contraseña debe tener al menos 6 caracteres.","auth/invalid-email":"El correo no es válido.","auth/operation-not-allowed":"Activa el proveedor Correo electrónico/Contraseña en Firebase Authentication."};
+  accountMessage(messages[err.code]||err.message||err.code||"No se pudo crear la cuenta.");
+ }
+}
+async function loginEmailPasswordAccount(){
+ const email=$("accountEmail").value.trim().toLowerCase();
+ const username=$("accountUsername").value.trim();
+ const password=$("accountPassword").value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){accountMessage("Escribe un correo electrónico válido.");return;}
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){accountMessage("Escribe tu nombre de usuario.");return;}
+ if(!password){accountMessage("Escribe tu contraseña.");return;}
+ try{
+  localStorage.setItem("ugcUsernameForSignIn",username);
+  accountMessage("Iniciando sesión...");
+  await firebase.auth().signInWithEmailAndPassword(email,password);
+ }catch(err){
+  console.error(err);
+  const messages={"auth/invalid-credential":"Correo o contraseña incorrectos. Si tu cuenta se creó con el enlace antiguo, usa un dispositivo donde siga abierta para configurar una contraseña.","auth/user-not-found":"No existe una cuenta con ese correo. Pulsa Crear cuenta.","auth/wrong-password":"Contraseña incorrecta. Si tu cuenta era del acceso antiguo, configura una contraseña desde un dispositivo donde siga abierta.","auth/too-many-requests":"Demasiados intentos. Espera un momento y vuelve a probar.","auth/operation-not-allowed":"Activa el proveedor Correo electrónico/Contraseña en Firebase Authentication."};
+  accountMessage(messages[err.code]||err.code||err.message||"No se pudo iniciar sesión.");
  }
 }
 async function finishEmailLinkSignIn(){
@@ -992,8 +999,17 @@ try{
   $("createTradeButton").addEventListener("click",createTrade);
   $("incomingTrades").addEventListener("click",e=>{const b=e.target.closest("[data-trade-accept]");if(b)acceptTrade(b.dataset.tradeAccept);});
   $("outgoingTrades").addEventListener("click",e=>{const c=e.target.closest("[data-trade-cancel]"),f=e.target.closest("[data-trade-claim]");if(c)cancelTrade(c.dataset.tradeCancel);if(f)claimTrade(f.dataset.tradeClaim);});
-  firebase.auth().onAuthStateChanged(user=>{if(user){const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);}else{cloudUser=null;cloudUsername="";tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
-  $("emailStart").addEventListener("click",startWithEmail);
+  firebase.auth().onAuthStateChanged(user=>{if(user){const passButton=$("setPasswordButton");if(passButton)passButton.hidden=false;const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);}else{const passButton=$("setPasswordButton");if(passButton)passButton.hidden=true;cloudUser=null;cloudUsername="";tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
+  $("createAccount").addEventListener("click",createEmailPasswordAccount);
+  $("loginAccount").addEventListener("click",loginEmailPasswordAccount);
+  $("setPasswordButton").addEventListener("click",async()=>{
+   const user=firebase.auth().currentUser;if(!user)return;
+   const password=prompt("Crea una contraseña de al menos 6 caracteres para conservar el acceso a esta cuenta:");
+   if(password===null)return;
+   if(password.length<6){alert("La contraseña debe tener al menos 6 caracteres.");return;}
+   try{await user.updatePassword(password);alert("¡Contraseña configurada! Ya podrás entrar con correo y contraseña.");}
+   catch(err){console.error(err);alert(err.code==="auth/requires-recent-login"?"Por seguridad, esta sesión necesita volver a autenticarse antes de cambiar la contraseña.":"No se pudo configurar la contraseña: "+(err.code||err.message));}
+  });
   finishEmailLinkSignIn();
   $("saveGameButton").addEventListener("click",async()=>{saveConfig();await saveCloudProgress(true);});
  }
