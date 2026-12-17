@@ -161,7 +161,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </style></head>
 <body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Correo, nombre de usuario y contraseña.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="createAccount" type="button">Crear cuenta</button><button id="loginAccount" type="button" class="secondary">Iniciar sesión</button><p id="accountStatus" class="account-status">No se envía ningún correo. Tu progreso se guarda en tu cuenta.</p></div></div>
 <main>
-<header><h1>Card opener</h1><button type="button" id="setPasswordButton" class="secondary" hidden>CONFIGURAR CONTRASEÑA DE MI CUENTA</button></header>
+<header><h1>Card opener</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="setPasswordButton" class="secondary" hidden>CAMBIAR CONTRASEÑA</button><button type="button" id="changeUsernameButton" class="secondary" hidden>CAMBIAR NOMBRE DE USUARIO</button></div></header>
 
 <section class="stage">
  <div class="pack-area" id="packArea">
@@ -876,9 +876,37 @@ try{
   cloudDB=firebase.firestore();cloudReady=true;
   refreshGrantOptions();
   $("grantCardButton").addEventListener("click",grantCardToPlayer);
-  firebase.auth().onAuthStateChanged(user=>{if(user){const passButton=$("setPasswordButton");if(passButton)passButton.hidden=false;const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);}else{const passButton=$("setPasswordButton");if(passButton)passButton.hidden=true;cloudUser=null;cloudUsername="";tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];if(tradeInviteUnsub){tradeInviteUnsub();tradeInviteUnsub=null;}if(tradeRoomUnsub){tradeRoomUnsub();tradeRoomUnsub=null;}if(tradeTimerInterval){clearInterval(tradeTimerInterval);tradeTimerInterval=null;}const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
+  firebase.auth().onAuthStateChanged(user=>{if(user){const passButton=$("setPasswordButton");if(passButton)passButton.hidden=false;const nameButton=$("changeUsernameButton");if(nameButton)nameButton.hidden=false;const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);}else{const passButton=$("setPasswordButton");if(passButton)passButton.hidden=true;const nameButton=$("changeUsernameButton");if(nameButton)nameButton.hidden=true;cloudUser=null;cloudUsername="";tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];if(tradeInviteUnsub){tradeInviteUnsub();tradeInviteUnsub=null;}if(tradeRoomUnsub){tradeRoomUnsub();tradeRoomUnsub=null;}if(tradeTimerInterval){clearInterval(tradeTimerInterval);tradeTimerInterval=null;}const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
   $("createAccount").addEventListener("click",createEmailPasswordAccount);
   $("loginAccount").addEventListener("click",loginEmailPasswordAccount);
+  $("changeUsernameButton").addEventListener("click",async()=>{
+   const user=firebase.auth().currentUser;
+   if(!user||!cloudDB){alert("Primero inicia sesión.");return;}
+   const nextName=prompt("Escribe tu nuevo nombre de usuario (3 a 20 caracteres, letras, números o _):",cloudUsername);
+   if(nextName===null)return;
+   const clean=nextName.trim();
+   if(!/^[A-Za-z0-9_]{3,20}$/.test(clean)){alert("Usa entre 3 y 20 caracteres: letras, números o _.");return;}
+   if(clean.toLowerCase()===String(cloudUsername).toLowerCase()){alert("Ese ya es tu nombre de usuario.");return;}
+   const oldKey=String(cloudUsername).toLowerCase(),newKey=clean.toLowerCase();
+   try{
+    await cloudDB.runTransaction(async tx=>{
+     const oldRef=cloudDB.collection("usernames").doc(oldKey);
+     const newRef=cloudDB.collection("usernames").doc(newKey);
+     const profileRef=cloudDB.collection("players").doc(user.uid);
+     const saveRef=cloudDB.collection("playerSaves").doc(user.uid);
+     const newSnap=await tx.get(newRef);
+     const oldSnap=await tx.get(oldRef);
+     if(newSnap.exists && newSnap.data().uid!==user.uid)throw new Error("Ese nombre de usuario ya está ocupado.");
+     if(!oldSnap.exists || oldSnap.data().uid!==user.uid)throw new Error("No se pudo verificar tu nombre actual. No se hizo ningún cambio.");
+     tx.set(newRef,{uid:user.uid,username:clean,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+     tx.delete(oldRef);
+     tx.set(profileRef,{uid:user.uid,username:clean,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+     tx.set(saveRef,{username:clean,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    });
+    cloudUsername=clean;
+    alert("¡Nombre de usuario cambiado! Tu UID e inventario siguen iguales.");
+   }catch(err){console.error(err);alert(err.message||"No se pudo cambiar el nombre.");}
+  });
   $("setPasswordButton").addEventListener("click",async()=>{
    const user=firebase.auth().currentUser;if(!user)return;
    const password=prompt("Crea una contraseña de al menos 6 caracteres para conservar el acceso a esta cuenta:");
