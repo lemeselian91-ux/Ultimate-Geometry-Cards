@@ -764,15 +764,28 @@ async function finishEmailLinkSignIn(){
 async function ensurePublicUsername(user){
  const profileRef=cloudDB.collection("players").doc(user.uid);
  const profile=await profileRef.get();
- if(profile.exists&&profile.data().username)return profile.data().username;
- const username=localStorage.getItem("ugcUsernameForSignIn")||"";
- if(!/^[A-Za-z0-9_]{3,20}$/.test(username))throw new Error("Vuelve a empezar e introduce un nombre de usuario válido.");
+ let username=profile.exists?String(profile.data().username||"").trim():"";
+ if(!username)username=String(localStorage.getItem("ugcUsernameForSignIn")||"").trim();
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(username))throw new Error("No se encontró un nombre de usuario válido.");
  const key=username.toLowerCase();
  await cloudDB.runTransaction(async tx=>{
-  const nameRef=cloudDB.collection("usernames").doc(key);const nameSnap=await tx.get(nameRef);
-  if(nameSnap.exists&&nameSnap.data().uid!==user.uid)throw new Error("Ese nombre ya está ocupado. Vuelve a empezar con otro.");
-  tx.set(nameRef,{uid:user.uid,username:username,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  tx.set(profileRef,{uid:user.uid,username:username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  const nameRef=cloudDB.collection("usernames").doc(key);
+  const nameSnap=await tx.get(nameRef);
+  if(nameSnap.exists&&nameSnap.data().uid!==user.uid){
+   throw new Error("Ese nombre de usuario pertenece a otra cuenta.");
+  }
+  // Repara el índice público incluso si el perfil ya tenía un nombre guardado.
+  // Así BUSCAR TRADE puede encontrar también a usuarios que cambiaron su nombre.
+  tx.set(nameRef,{
+   uid:user.uid,
+   username:username,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  tx.set(profileRef,{
+   uid:user.uid,
+   username:username,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
  });
  localStorage.removeItem("ugcUsernameForSignIn");
  return username;
