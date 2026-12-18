@@ -189,13 +189,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .trade-card-stack{justify-content:flex-start;min-height:150px;gap:0;}
 .trade-stack-card{margin-left:-27px;animation:none;}
 .trade-stack-card:first-child{margin-left:0;}
-.trade-stack-card.trade-card-arrive{animation:tradeCardArrive .68s cubic-bezier(.16,1,.3,1) both;}
-@keyframes tradeCardArrive{
- 0%{transform:translateX(-58px) translateY(-13px) scale(.82);opacity:0}
- 62%{transform:translateX(2px) translateY(0) scale(1.02);opacity:1}
- 82%{transform:translateX(5px) scale(1);opacity:.92}
- 100%{transform:translateX(0) scale(1);opacity:1}
-}
+.trade-stack-card.trade-card-arrive{animation:tradeCardTremble .16s ease-out 1 both;}
+@keyframes tradeCardTremble{0%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-1deg)}50%{transform:translateX(2px) rotate(1deg)}75%{transform:translateX(-1px) rotate(-.4deg)}100%{transform:translateX(0) rotate(0)}}
 .trade-pick-item.is-offered{border-color:#8d78ff;box-shadow:inset 0 0 0 1px #8d78ff55;}
 .trade-pick-item:disabled{opacity:.72;}
 @media(max-width:520px){
@@ -217,36 +212,86 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .trade-stack-card .trade-effect-tag{font-size:7px;}
 .trade-stack-card.trade-card-leave{pointer-events:none;animation:tradeCardLeave .2s ease-in forwards!important;}
 @keyframes tradeCardLeave{to{transform:translateX(22px) translateY(5px) scale(.94);opacity:0;}}
+
+/* Trade instantáneo: sin entrada lenta ni animaciones repetidas por sincronización. */
+.trade-stack-card{animation:none !important;}
+.trade-stack-card.trade-card-arrive{animation:tradeCardTremble .16s ease-out 1 both !important;}
+.trade-stack-card.trade-card-leave{animation:none !important;opacity:0;transition:opacity .10s ease-out;}
+
+
+/* UGC DARK ARCADE: bloques oscuros, bordes definidos y acentos GD. */
+:root{--bg:#050608;--panel:#0b0e13;--text:#f1f5f9;--muted:#8995a4;--accent:#27d9e8;--ugc-lime:#b8ff38;--ugc-line:#27313c}
+body{background:#050608;color:#edf3f8;font-family:Arial,Helvetica,sans-serif;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:34px 34px}
+main{width:min(1080px,100%);padding:20px 14px 38px}
+.ugc-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:12px 14px;background:#090c11;border:1px solid #202a34;border-left:3px solid var(--accent)}
+.ugc-brand{min-width:0}.ugc-brand h1{font-size:16px;letter-spacing:1.2px;color:#f4f8fb;font-weight:950}.ugc-brand-line{display:block;margin-top:4px;color:#647180;font:700 9px/1.2 monospace;letter-spacing:2px}
+.ugc-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+button{border-radius:4px;background:#19b9cb;color:#031014;box-shadow:0 2px 0 #087987;padding:11px 16px;font-weight:900;letter-spacing:.35px}
+button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+button.secondary{background:#171e27;color:#dce7ef;border:1px solid #35414e;box-shadow:0 2px 0 #07090c}
+button:disabled{opacity:.42;filter:grayscale(.55)}
+.settings-gear{width:42px;height:42px;padding:0;display:grid;place-items:center;background:#151c25;color:#b9ff43;border:1px solid #3a4b35;box-shadow:0 2px 0 #07090c;font-size:22px}
+.settings-panel{position:relative;z-index:30;width:min(360px,100%);margin:-8px 0 16px auto;padding:14px;background:#090d12;border:1px solid #34404b;border-top:2px solid var(--ugc-lime);box-shadow:0 14px 36px #000b}
+.settings-panel[hidden]{display:none!important}.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:#eaf3f8;font:900 12px monospace;letter-spacing:1.5px}
+.settings-close{width:30px;height:30px;padding:0;background:#171e27;color:#dce7ef;border:1px solid #35414e;font-size:20px;box-shadow:none}
+.settings-field{display:flex;flex-direction:column;gap:7px;margin:12px 0;color:#aeb9c5;font-size:12px;font-weight:800;letter-spacing:.4px}.settings-field>span{display:flex;justify-content:space-between;align-items:center}.settings-field>span b{color:var(--ugc-lime);font:900 12px monospace}
+.settings-field select{width:100%;padding:10px;background:#111821;color:#f1f5f9;border:1px solid #35414e;border-radius:3px}.settings-field input[type=range]{width:100%;accent-color:var(--ugc-lime)}
+.stage{min-height:440px;border:1px solid #27313b;border-radius:5px;background:#080b10;box-shadow:inset 0 0 0 1px #ffffff04,0 16px 40px #0007;padding:22px;}
+.customize{border:1px solid #222c36;border-radius:4px;background:#090d12;padding:14px;margin-top:12px}.customize summary{color:#e4edf4;font-weight:900;letter-spacing:.25px}.editor-section{background:#0b1118;border:1px solid #25313c;border-radius:4px}.inventory-item{background:#0b1118;border:1px solid #26313b;border-radius:4px}
+.pack-wrap{perspective:1100px;height:460px}.pack-inner{width:196px;height:282px;transform-style:preserve-3d;transform:rotateY(-9deg) rotateX(3deg);transition:transform .35s ease;}
+.pack-wrap:hover .pack-inner{transform:rotateY(-14deg) rotateX(5deg) translateY(-4px)}
+.pack-inner:before{content:"";position:absolute;inset:5px -9px -8px 8px;z-index:-1;border-radius:9px;background:linear-gradient(100deg,#111923,#263441 48%,#080b10);border:1px solid #40515d;transform:translateZ(-13px);box-shadow:12px 18px 28px #000c}
+.pack,.pack-piece{border-radius:8px 8px 11px 11px;background:linear-gradient(112deg,#101923 0%,#182632 24%,#080d13 52%,#14212a 76%,#070a0f 100%);border:2px solid #4c7880;box-shadow:inset 2px 2px 0 #ffffff25,inset -5px -7px 12px #000b,0 0 0 1px #020406,8px 12px 0 #05080c,0 22px 38px #000d;transform:translateZ(9px);overflow:hidden}
+.pack:before,.pack-piece:before{top:12px;left:9px;right:9px;height:7px;background:linear-gradient(90deg,#1ad3df,#aaff43,#1ad3df);opacity:.85;box-shadow:0 0 13px #1ad3df66}
+.pack:after,.pack-piece:after{bottom:13px;left:9px;right:9px;height:1px;background:#7b929c;opacity:.55}
+.pack-art{font-size:76px;color:#b8ff43;filter:drop-shadow(0 0 8px #9eff3977) drop-shadow(3px 4px 0 #000);transform:translateZ(14px);text-shadow:0 2px 0 #23351a}
+.pack-name{bottom:43px;color:#e7f3f7;font:950 12px/1 monospace;letter-spacing:2.3px;text-shadow:0 2px 0 #000,0 0 10px #21d5e366;transform:translateZ(16px)}
+.pack-hint{color:#8a9aa6;font:700 11px monospace;letter-spacing:.8px;text-transform:uppercase}
+#cutPath{stroke:#c6ff55;stroke-width:4;filter:drop-shadow(0 0 5px #aaff43)}
+.pack-piece.split-a{animation:splitA .65s cubic-bezier(.2,.8,.2,1) forwards}.pack-piece.split-b{animation:splitB .65s cubic-bezier(.2,.8,.2,1) forwards}
+.cards{gap:13px}.card-slot{perspective:1200px}.card{filter:drop-shadow(0 8px 10px #0009)}
+.back{background:linear-gradient(145deg,#0b121a,#151f29 52%,#080b10);border:1px solid #42616b}.back:before{inset:8px;border:1px solid #41c9d3;border-radius:4px;box-shadow:inset 0 0 18px #25c7d222,0 0 9px #1ac5d122}.back span{font-size:48px;color:#b8ff43;text-shadow:0 0 10px #b8ff4388}
+.face{border-radius:5px;border-color:#4b5c68}.front{border-radius:5px;padding:9px;gap:5px}.front:before{inset:3px;border-radius:3px}.front:after{inset:6px;border-radius:2px;border-color:#ffffff25}
+.card.flipped{transform:rotateY(180deg)}
+.card-slot.card-reveal-pop{animation:cardRevealPop .52s cubic-bezier(.16,.85,.25,1) var(--reveal-delay,0ms) both}
+@keyframes cardRevealPop{0%{opacity:.35;transform:translateY(20px) scale(.86)}65%{opacity:1;transform:translateY(-5px) scale(1.035)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.card.flipped .front{box-shadow:0 0 0 1px #6af3e2,0 0 18px #27d9e833,inset 0 1px 0 #ffffff55}
+#finish{color:#b8ff43;font-weight:900;letter-spacing:.4px}.progress{color:#9aa9b5;font:700 12px monospace;letter-spacing:.4px}
+.trade-panel{background:#080c11;border:1px solid #26323d;border-radius:4px}.trade-stack-card{border-radius:4px}.trade-stack-card .front{border-radius:4px}
+@media(max-width:700px){.ugc-header{align-items:flex-start}.ugc-brand h1{font-size:13px}.ugc-header-actions{max-width:52%}.ugc-header-actions button:not(.settings-gear){font-size:10px;padding:8px}.pack-wrap{height:420px}.pack-inner{transform:scale(.94) rotateY(-9deg) rotateX(3deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style></head>
 <body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Correo, nombre de usuario y contraseña.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="createAccount" type="button">Crear cuenta</button><button id="loginAccount" type="button" class="secondary">Iniciar sesión</button><p id="accountStatus" class="account-status">No se envía ningún correo. Tu progreso se guarda en tu cuenta.</p></div></div>
 <main>
-<header><h1>Card opener</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="setPasswordButton" class="secondary" hidden="">CAMBIAR CONTRASEÑA</button><button type="button" id="changeUsernameButton" class="secondary" hidden="">CAMBIAR NOMBRE DE USUARIO</button></div></header>
+<header class="ugc-header"><div class="ugc-brand"><h1 id="brandTitle">ULTIMATE GEOMETRY CARDS</h1><span class="ugc-brand-line">CARD COLLECTION SYSTEM</span></div><div class="ugc-header-actions"><button type="button" id="settingsButton" class="settings-gear" aria-label="Opciones" title="Opciones">⚙</button><button type="button" id="setPasswordButton" class="secondary" hidden="">CAMBIAR CONTRASEÑA</button><button type="button" id="changeUsernameButton" class="secondary" hidden="">CAMBIAR NOMBRE DE USUARIO</button></div></header>
+<div id="settingsPanel" class="settings-panel" hidden><div class="settings-head"><strong id="settingsTitle">OPCIONES</strong><button type="button" id="closeSettings" class="settings-close" aria-label="Cerrar">×</button></div><label class="settings-field"><span id="languageLabel">Idioma</span><select id="languageSelect"><option value="es">Español</option><option value="en">English</option></select></label><label class="settings-field"><span><span id="volumeText">Volumen</span><b id="volumeValue">70%</b></span><input id="volumeSlider" type="range" min="0" max="100" step="1" value="70"></label></div>
 
 <section class="stage">
  <div class="pack-area" id="packArea">
   <div class="buy-area" id="buyArea" hidden=""></div>
   <div class="pack-wrap" id="packWrap">
    <div class="pack-inner" id="packInner">
-    <div class="pack" id="pack"><div class="pack-art">✦</div><div class="pack-name">MYSTERY PACK</div></div>
+    <div class="pack" id="pack"><div class="pack-art">⬡</div><div class="pack-name">ULTIMATE PACK</div></div>
     <svg id="cutSvg" viewBox="0 0 190 270"><path id="cutPath"></path></svg>
    </div>
   </div>
-  <div class="pack-hint" id="hint">Arrastra el dedo o el mouse sobre el sobre para cortarlo</div>
+  <div class="pack-hint" id="hint">Arrastra el dedo o el mouse sobre el sobre para abrirlo</div>
  </div>
  <div class="cards-area" id="cardsArea">
   <div class="cards" id="cards"></div>
   <div class="progress" id="progress">Toca una carta para descubrirla · 0/5 reveladas</div>
-  <div class="actions"><button class="secondary" id="revealAll">Revelar las 5</button></div>
+  <div class="actions"><button class="secondary" id="revealAll">REVELAR LAS 5</button></div>
   <div id="finish">¡Sobre completado! Ya descubriste las cinco cartas.</div>
   <div class="actions"><button type="button" id="nextPack" hidden="">Siguiente sobre</button></div>
  </div>
 </section>
 
-<details class="customize" id="collectionSection"><summary>Colección</summary><div class="reset-progress-row"><button type="button" id="saveGameButton">GUARDAR PARTIDA</button><button type="button" class="reset-progress" id="resetEverything">Reestablecer TODO</button></div>
- <details class="customize" id="indexEditor"><summary>Index 📖</summary>
+<details class="customize" id="collectionSection"><summary id="collectionSummary">Colección</summary><div class="reset-progress-row"><button type="button" id="saveGameButton">GUARDAR PARTIDA</button><button type="button" class="reset-progress" id="resetEverything">Reestablecer TODO</button></div>
+ <details class="customize" id="indexEditor"><summary id="indexSummary">Index 📖</summary>
   <section class="collection-index"><div class="index-switch"><h2 id="activeIndexTitle">INDEX 📖</h2><div class="index-picker"><button type="button" id="changeIndex" aria-expanded="false">Cambiar</button><div id="indexVariantMenu" class="index-picker-menu" hidden=""></div></div></div><p class="index-intro">Completa los álbumes colocando las cartas clásicas del 001 al 022.</p><div id="collectionIndexes"></div><div id="placeCardModal" class="place-modal" hidden=""><div class="place-dialog"><div class="place-dialog-head"><strong id="placeDialogTitle">Elegir carta</strong><button type="button" class="secondary" id="closePlaceModal">✕</button></div><div id="placeChoices" class="place-choices"></div></div></div></section>
  </details>
- <details class="customize" id="inventoryEditor"><summary>Inventario de cartas</summary><div class="editor-section"><div class="inventory-summary"><span id="inventoryCount">0 cartas</span></div><div id="inventoryList" class="inventory-list"></div><button type="button" id="openTradeSearch" class="trade-search-button">BUSCAR TRADE</button>
+ <details class="customize" id="inventoryEditor"><summary id="inventorySummaryTitle">Inventario de cartas</summary><div class="editor-section"><div class="inventory-summary"><span id="inventoryCount">0 cartas</span></div><div id="inventoryList" class="inventory-list"></div><button type="button" id="openTradeSearch" class="trade-search-button">BUSCAR TRADE</button>
   <div class="trade-panel" id="tradePanel" hidden="">
    <div id="tradeIdle" hidden=""></div>
    <div id="tradeSearchBox" hidden=""><label class="trade-search-label">Buscar por nombre de usuario<input id="tradeTargetUsername" type="text" maxlength="20" autocomplete="off" placeholder="Buscar por nombre de usuario"></label><div class="trade-offer-actions"><button type="button" id="sendTradeInvite">BUSCAR</button><button type="button" class="secondary" id="cancelTradeSearch">CANCELAR</button></div></div>
@@ -262,7 +307,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  </div></details>
 </details>
 
-<details class="customize" id="cardsSection"><summary>Cartas 🎴</summary>
+<details class="customize" id="cardsSection"><summary id="cardsSummary">Cartas 🎴</summary>
  <section id="adminGrantPanel" class="editor-section" hidden="" style="border:1px solid #d5a62e;border-radius:12px;padding:14px;margin:12px 0">
   <h3>🎁 Otorgar carta a usuario</h3>
   <p>Solo el administrador puede enviar cartas.</p>
@@ -277,9 +322,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
  </section>
  <details class="customize" id="cardsEditor"><summary>Editor de cartas</summary>
   <div class="editor-section"><h3>Mis cartas</h3><div id="cardIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newCard">＋ Añadir carta nueva</button></div><div id="cardForm" class="editor-form" hidden=""></div></div></details>
- <details class="customize" id="raritiesEditor"><summary>Editor de rarezas</summary><div class="editor-section"><h3>Mis rarezas</h3><div id="rarityIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newRarity">＋ Añadir rareza</button></div><div id="rarityForm" class="editor-form" hidden=""></div></div></details>
- <details class="customize" id="effectsEditor"><summary>Editor de efectos</summary><div class="editor-section"><h3>Mis efectos</h3><div id="effectIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newEffect">＋ Añadir efecto</button></div><div id="effectForm" class="editor-form" hidden=""></div><div class="editor-grid" style="margin-top:14px"><label class="editor-field">Suerte global (x1 normal)<input id="luckValue" type="number" min="0.01" max="1000" step="0.1" value="1"></label></div></div></details>
- <details class="customize" id="customIndexesEditor"><summary>Editor de Index personalizados</summary><div class="editor-section"><h3>Mis Index</h3><div id="customIndexList" class="card-index"></div><div class="editor-row"><button type="button" id="newCustomIndex">＋ Añadir Index</button></div><div id="customIndexForm" class="editor-form" hidden=""></div></div></details>
+ <details class="customize" id="raritiesEditor"><summary id="raritiesSummary">Editor de rarezas</summary><div class="editor-section"><h3>Mis rarezas</h3><div id="rarityIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newRarity">＋ Añadir rareza</button></div><div id="rarityForm" class="editor-form" hidden=""></div></div></details>
+ <details class="customize" id="effectsEditor"><summary id="effectsSummary">Editor de efectos</summary><div class="editor-section"><h3>Mis efectos</h3><div id="effectIndex" class="card-index"></div><div class="editor-row"><button type="button" id="newEffect">＋ Añadir efecto</button></div><div id="effectForm" class="editor-form" hidden=""></div><div class="editor-grid" style="margin-top:14px"><label class="editor-field">Suerte global (x1 normal)<input id="luckValue" type="number" min="0.01" max="1000" step="0.1" value="1"></label></div></div></details>
+ <details class="customize" id="customIndexesEditor"><summary id="customIndexesSummary">Editor de Index personalizados</summary><div class="editor-section"><h3>Mis Index</h3><div id="customIndexList" class="card-index"></div><div class="editor-row"><button type="button" id="newCustomIndex">＋ Añadir Index</button></div><div id="customIndexForm" class="editor-form" hidden=""></div></div></details>
  <div class="editor-row" style="justify-content:center;margin-top:18px"><button type="button" id="downloadGitHubButton">ACTUALIZAR</button></div>
 </details>
 </main>
@@ -292,6 +337,27 @@ const PRISTINE=document.documentElement.outerHTML;
 const $=id=>document.getElementById(id);
 const KEY="cardOppenerConfig";
 const RAINBOW=["#ff3d5a","#ffbd35","#4dff8a","#38dfff","#a56bff","#ff3d9b"];
+let masterVolume=.7,interfaceLanguage="es";
+function readSettings(){try{const v=JSON.parse(localStorage.getItem("ugcSettings")||"{}");if(Number.isFinite(Number(v.volume)))masterVolume=Math.max(0,Math.min(1,Number(v.volume)));if(v.language==="en"||v.language==="es")interfaceLanguage=v.language;}catch(_){}}
+function saveSettings(){try{localStorage.setItem("ugcSettings",JSON.stringify({volume:masterVolume,language:interfaceLanguage}));}catch(_){}}
+function tr(es,en){return interfaceLanguage==="en"?en:es;}
+function applyLanguage(){
+ document.documentElement.lang=interfaceLanguage;
+ const set=(id,es,en)=>{const el=$(id);if(el)el.textContent=tr(es,en);};
+ set("settingsTitle","OPCIONES","OPTIONS");set("languageLabel","Idioma","Language");set("volumeText","Volumen","Volume");
+ set("brandTitle","ULTIMATE GEOMETRY CARDS","ULTIMATE GEOMETRY CARDS");
+ set("collectionSummary","Colección","Collection");set("indexSummary","Index 📖","Index 📖");set("inventorySummaryTitle","Inventario de cartas","Card inventory");set("cardsSummary","Cartas 🎴","Cards 🎴");set("raritiesSummary","Editor de rarezas","Rarity editor");set("effectsSummary","Editor de efectos","Effect editor");set("customIndexesSummary","Editor de Index personalizados","Custom index editor");
+ set("revealAll","REVELAR LAS 5","REVEAL ALL 5");set("setPasswordButton","CAMBIAR CONTRASEÑA","CHANGE PASSWORD");set("changeUsernameButton","CAMBIAR NOMBRE DE USUARIO","CHANGE USERNAME");set("changeIndex","Cambiar","Change");set("sendTradeInvite","BUSCAR","SEARCH");set("cancelTradeSearch","CANCELAR","CANCEL");set("confirmLiveTrade","CONFIRMAR TRADE","CONFIRM TRADE");set("rejectLiveTrade","RECHAZAR TRADE","REJECT TRADE");set("grantCardButton","OTORGAR CARTA","GRANT CARD");set("downloadGitHubButton","ACTUALIZAR","UPDATE");set("finish","¡Sobre completado! Ya descubriste las cinco cartas.","Pack completed! You revealed all five cards.");set("nextPack","Siguiente sobre","Next pack");set("saveGameButton","GUARDAR PARTIDA","SAVE GAME");set("resetEverything","Reestablecer TODO","RESET EVERYTHING");set("openTradeSearch","BUSCAR TRADE","FIND TRADE");
+ const hint=$("hint");if(hint)hint.textContent=tr("Arrastra el dedo o el mouse sobre el sobre para abrirlo","Drag your finger or mouse across the pack to open it");
+ const progress=$("progress");if(progress)progress.textContent=tr(`Toca una carta para descubrirla · ${revealed}/${current.length} reveladas`,`Tap a card to reveal it · ${revealed}/${current.length} revealed`);
+ const title=$("accountGate")?.querySelector("h2");if(title)title.textContent="Ultimate Geometry Cards";
+ const desc=$("accountGate")?.querySelector("p");if(desc)desc.textContent=tr("Correo, nombre de usuario y contraseña.","Email, username and password.");
+ const create=$("createAccount");if(create)create.textContent=tr("Crear cuenta","Create account");const login=$("loginAccount");if(login)login.textContent=tr("Iniciar sesión","Log in");
+ const empty=$("inventoryList")?.querySelector(".buy-note");if(empty)empty.textContent=tr("Todavía no tienes cartas. Abre sobres para conseguirlas.","You don't have any cards yet. Open packs to collect some.");
+ const indexIntro=document.querySelector(".index-intro");if(indexIntro)indexIntro.textContent=tr("Completa los álbumes colocando las cartas clásicas del 001 al 022.","Complete the albums by placing the classic cards from 001 to 022.");
+ const value=$("volumeValue");if(value)value.textContent=Math.round(masterVolume*100)+"%";
+}
+readSettings();
 let pool=[],rarities=[],effects=[],customIndexes=[],luck=1,savedAt=0,inventory=[],collectedSlots=[],placedCards={},sourceExportId="",pendingPlacementKey="",selectedIndexVariant="Index";
 let current=[],revealed=0,cutting=false,points=[],opened=false,effectTimers=[];
 
@@ -329,7 +395,7 @@ function saveConfig(updateTimestamp=true){
 
 function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 let audioCtx=null;
-function sound(k){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioCtx=audioCtx||new C();if(audioCtx.state==="suspended")audioCtx.resume();const t=audioCtx.currentTime,tones={cut:[[520,.05,"triangle"],[300,.07,"sawtooth"]],buy:[[220,.08,"sine"],[440,.12,"triangle"],[660,.08,"sine"]],reveal:[[440,.05,"triangle"],[660,.08,"sine"]],coin:[[880,.06,"sine"],[1180,.09,"sine"]]};(tones[k]||tones.reveal).forEach(([f,d,type],i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.055);g.gain.exponentialRampToValueAtTime(.08,t+i*.055+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.055+d);o.connect(g);g.connect(audioCtx.destination);o.start(t+i*.055);o.stop(t+i*.055+d+.01);});}catch(_){}}
+function sound(k){try{if(masterVolume<=0)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioCtx=audioCtx||new C();if(audioCtx.state==="suspended")audioCtx.resume();const t=audioCtx.currentTime,tones={cut:[[520,.05,"triangle"],[300,.07,"sawtooth"]],buy:[[220,.08,"sine"],[440,.12,"triangle"],[660,.08,"sine"]],reveal:[[440,.05,"triangle"],[660,.08,"sine"]],coin:[[880,.06,"sine"],[1180,.09,"sine"]]};(tones[k]||tones.reveal).forEach(([f,d,type],i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.055);g.gain.exponentialRampToValueAtTime(.08*masterVolume,t+i*.055+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.055+d);o.connect(g);g.connect(audioCtx.destination);o.start(t+i*.055);o.stop(t+i*.055+d+.01);});}catch(_){}}
 /* ---------- colores ---------- */
 function normHex(h){let x=h.slice(1);if(x.length===3)x=x.split("").map(c=>c+c).join("");return "#"+x.toLowerCase();}
 function colorsOf(paint){return (String(paint||"").match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)||[]).map(normHex);}
@@ -393,7 +459,7 @@ function cutOpen(){
  const pack=$("pack");
  for(const [cls,keep] of [["split-a",true],["split-b",false]]){
   const piece=document.createElement("div");piece.className="pack-piece "+cls;
-  piece.innerHTML='<div class="pack-art">✦</div><div class="pack-name">MYSTERY PACK</div>';
+  piece.innerHTML='<div class="pack-art">⬡</div><div class="pack-name">ULTIMATE PACK</div>';
   const poly=clipPolygon(points,keep);
   piece.style.clipPath="polygon("+poly.map(p=>`${p.x/190*100}% ${p.y/270*100}%`).join(",")+")";
   inner.appendChild(piece);
@@ -488,7 +554,7 @@ function renderCards(){
  $("revealAll").style.display="inline-block";$("finish").classList.remove("show");$("nextPack").hidden=true;
 }
 function addToInventory(slot){let item;try{item=JSON.parse(slot.dataset.itemData||"null");}catch(_){}if(!item)return;let fx=[];try{fx=JSON.parse(slot.dataset.appliedData||"[]");}catch(_){try{fx=JSON.parse(slot.dataset.applied||"[]").map(n=>effects.find(z=>z.name===n)).filter(Boolean);}catch(__){}}const names=fx.map(x=>typeof x==="string"?x:x.name).filter(Boolean),key=item.name+"|"+names.join("+");let entry=inventory.find(x=>x.key===key);if(!entry){entry={key,name:item.name,effects:names,image:item.image||"",rarity:item.rarity||"",count:0,cardData:item,appliedData:fx,locked:false};inventory.push(entry);}if(typeof entry.locked!=="boolean")entry.locked=false;entry.count++;entry.cardData=item;entry.appliedData=fx;saveConfig();renderInventory();}
-function reveal(slot){if(slot.classList.contains("revealed"))return;slot.classList.add("revealed");slot.querySelector(".card").classList.add("flipped");revealed++;sound("reveal");addToInventory(slot);updateProgress();}
+function reveal(slot){if(slot.classList.contains("revealed"))return;slot.classList.add("revealed");slot.style.setProperty("--reveal-delay",(Math.min(4,[...slot.parentElement.children].indexOf(slot))*.075)+"s");slot.classList.remove("card-reveal-pop");void slot.offsetWidth;slot.classList.add("card-reveal-pop");slot.querySelector(".card").classList.add("flipped");revealed++;sound("reveal");addToInventory(slot);updateProgress();}
 function returnToPack(){
  $("nextPack").hidden=true;
  opened=false;points=[];path.setAttribute("d","");path.style.opacity="1";
@@ -497,9 +563,9 @@ function returnToPack(){
  $("packWrap").hidden=false;$("buyArea").hidden=true;$("hint").style.display="block";
 }
 function updateProgress(){
- $("progress").textContent=`Toca una carta para descubrirla · ${revealed}/${current.length} reveladas`;
+ $("progress").textContent=tr(`Toca una carta para descubrirla · ${revealed}/${current.length} reveladas`,`Tap a card to reveal it · ${revealed}/${current.length} revealed`);
  if(current.length&&revealed===current.length){
-  $("finish").classList.add("show");$("revealAll").style.display="none";
+  $("finish").textContent=tr("¡Sobre completado! Ya descubriste las cinco cartas.","Pack completed! You revealed all five cards.");$("finish").classList.add("show");$("revealAll").style.display="none";
   $("nextPack").hidden=false;
  }
 }
@@ -509,8 +575,8 @@ $("nextPack").addEventListener("click",returnToPack);
 function renderInventory(){
  const list=$("inventoryList");if(!list)return;
  const total=inventory.reduce((n,x)=>n+(Number(x.count)||0),0);
- $("inventoryCount").textContent=`${total} cartas · ${inventory.length} tipos`;
- list.innerHTML=inventory.map((x,i)=>{const locked=x.locked===true;const fxNames=Array.isArray(x.effects)?x.effects:[];return `<div class="inventory-item${locked?" is-locked":""}" data-inventory-card="${i}" title="Doble toque para ${locked?"desbloquear":"bloquear"}"><div class="inventory-card-main">${x.image?`<img src="${esc(x.image)}" alt="">`:`<span class="inventory-placeholder">✦</span>`}<div class="inv-info"><strong class="inv-name">${esc(x.name)}</strong>${fxNames.length?`<span class="inv-effects">${fxNames.map(n=>`<span data-inv-effect="${esc(n)}">${esc(n)}</span>`).join(" · ")}</span>`:""}<span class="inv-count">Cantidad: ${Number(x.count)||0}</span><span class="inv-rarity">${esc(x.rarity||"Sin rareza")}</span></div></div><button type="button" class="inventory-delete" data-delete-inventory="${i}" aria-label="Borrar ${esc(x.name)}" title="Eliminar">🗑️</button></div>`;}).join("")||'<div class="buy-note">Todavía no tienes cartas. Abre sobres para conseguirlas.</div>';
+ $("inventoryCount").textContent=interfaceLanguage==="en"?`${total} cards · ${inventory.length} types`:`${total} cartas · ${inventory.length} tipos`;
+ list.innerHTML=inventory.map((x,i)=>{const locked=x.locked===true;const fxNames=Array.isArray(x.effects)?x.effects:[];return `<div class="inventory-item${locked?" is-locked":""}" data-inventory-card="${i}" title="${interfaceLanguage==="en"?(locked?"Double-tap to unlock":"Double-tap to lock"):(locked?"Doble toque para desbloquear":"Doble toque para bloquear")}"><div class="inventory-card-main">${x.image?`<img src="${esc(x.image)}" alt="">`:`<span class="inventory-placeholder">✦</span>`}<div class="inv-info"><strong class="inv-name">${esc(x.name)}</strong>${fxNames.length?`<span class="inv-effects">${fxNames.map(n=>`<span data-inv-effect="${esc(n)}">${esc(n)}</span>`).join(" · ")}</span>`:""}<span class="inv-count">${interfaceLanguage==="en"?"Quantity":"Cantidad"}: ${Number(x.count)||0}</span><span class="inv-rarity">${esc(x.rarity||(interfaceLanguage==="en"?"No rarity":"Sin rareza"))}</span></div></div><button type="button" class="inventory-delete" data-delete-inventory="${i}" aria-label="Borrar ${esc(x.name)}" title="${interfaceLanguage==="en"?"Delete":"Eliminar"}">🗑️</button></div>`;}).join("")||(interfaceLanguage==="en"?'<div class="buy-note">You do not have any cards yet. Open packs to collect some.</div>':'<div class="buy-note">Todavía no tienes cartas. Abre sobres para conseguirlas.</div>');
  list.querySelectorAll("[data-inv-effect]").forEach(el=>{const fx=effects.find(z=>z.name===el.dataset.invEffect);if(fx)styleText(el,fx.nameColor,fx.nameAnimation,fx.nameAnimation==="rainbow");});
  renderCollectionIndexes();
 }
@@ -766,6 +832,13 @@ function downloadGame(){
  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 
+const settingsButton=$("settingsButton"),settingsPanel=$("settingsPanel");
+settingsButton.addEventListener("click",()=>{settingsPanel.hidden=!settingsPanel.hidden;});
+$("closeSettings").addEventListener("click",()=>{settingsPanel.hidden=true;});
+$("languageSelect").value=interfaceLanguage;$("volumeSlider").value=String(Math.round(masterVolume*100));
+$("languageSelect").addEventListener("change",e=>{interfaceLanguage=e.target.value==="en"?"en":"es";saveSettings();applyLanguage();});
+$("volumeSlider").addEventListener("input",e=>{masterVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));$("volumeValue").textContent=e.target.value+"%";saveSettings();});
+applyLanguage();
 renderCardIndex();renderEffectIndex();renderRarityIndex();renderInventory();renderCollectionIndexes();$("packArea").style.display="flex";$("packWrap").hidden=false;$("pack").style.opacity="1";$("hint").style.display="block";$("cardsArea").classList.remove("show");
 
 /* ---------- cuenta y guardado en la nube ---------- */
@@ -929,13 +1002,14 @@ function renderTradeStack(target,items,editable){
    wrap.appendChild(buildTradeCard(entry));
    const qty=document.createElement("span");qty.className="trade-stack-qty";wrap.appendChild(qty);
    if(editable){
-    const remove=document.createElement("button");remove.className="trade-remove-one";remove.type="button";remove.textContent="−";remove.title="Quitar una";
+    const remove=document.createElement("button");remove.className="trade-remove-one";remove.type="button";remove.textContent="−";remove.title="Quitar una";remove.disabled=Date.now()<tradeRemoveCooldownUntil;
     remove.addEventListener("click",()=>{const current=offerMap(activeTradeData,cloudUser.uid===activeTradeData?.fromUid?"fromOffer":"toOffer").find(x=>tradeKey(x)===key);if(current)changeTradeOffer(current,-1);});
     wrap.appendChild(remove);
    }
    box.appendChild(wrap);
   }
   const previous=Number(wrap.dataset.count)||0,next=Number(entry.count)||0;
+  const removeButton=wrap.querySelector(".trade-remove-one");if(removeButton)removeButton.disabled=Date.now()<tradeRemoveCooldownUntil;
   wrap.style.zIndex=String(index+1);
   wrap.querySelector(".trade-stack-qty").textContent="×"+next;
   wrap.dataset.count=String(next);
@@ -968,7 +1042,7 @@ function renderTradePicker(){
   (Array.isArray(x.effects)?x.effects:[]).forEach(name=>{const fx=effects.find(z=>z.name===name);const tag=document.createElement("strong");tag.className="trade-pick-effect";tag.textContent=name;if(fx)styleText(tag,fx.nameColor,fx.nameAnimation,fx.nameAnimation==="rainbow");info.appendChild(tag);});
   const status=document.createElement("small");status.className="trade-pick-availability";status.textContent=available>0?"Disponibles: "+available:"Todas ofrecidas";info.appendChild(status);
   button.classList.toggle("is-offered",(held.get(key)||0)>0);
-  button.disabled=Date.now()<tradeAddCooldownUntil||available<=0;
+  button.disabled=available<=0||Date.now()<tradeAddCooldownUntil;
  });
  [...box.querySelectorAll("[data-add-trade]")].forEach(node=>{if(!wanted.has(node.dataset.addTrade))node.remove();});
 }
@@ -976,26 +1050,76 @@ function renderLiveTrade(data){activeTradeData=data;const room=$("liveTradeRoom"
 function watchTradeRoom(id){$("tradePanel").hidden=false;if(tradeRoomUnsub)tradeRoomUnsub();if(tradeTimerInterval)clearInterval(tradeTimerInterval);activeTradeId=id;try{localStorage.setItem("ugcActiveTrade_"+cloudUser.uid,id);}catch(e){}tradeTimerInterval=setInterval(()=>{if(activeTradeData&&activeTradeData.status==="countdown"){const remain=Math.max(0,5-Math.floor((Date.now()-(activeTradeData.countdownStartedMs||Date.now()))/1000));$("liveTradeTimer").textContent="Finalizando en "+remain+"...";if(remain===0)finishLiveTrade(activeTradeId);}},200);tradeRoomUnsub=cloudDB.collection("trades").doc(id).onSnapshot(async snap=>{if(!snap.exists){closeLiveTrade("El trade ya no existe.");return;}const data={id:snap.id,...snap.data()};if(pendingTradeWrites>0&&data.status==="active")return;if(data.status==="completed"){await loadOwnInventoryAfterTrade();closeLiveTrade("¡Trade realizado! El espacio quedó libre para el próximo trade.");return;}if(data.status==="rejected"){closeLiveTrade("El otro jugador rechazó el trade.");return;}renderLiveTrade(data);if(data.status==="countdown"&&Date.now()>=(data.countdownStartedMs||0)+5000)finishLiveTrade(id);},err=>tradeMessage("Error de conexión: "+(err.code||err.message)));}
 function closeLiveTrade(message){if(tradeRoomUnsub){tradeRoomUnsub();tradeRoomUnsub=null;}if(tradeTimerInterval){clearInterval(tradeTimerInterval);tradeTimerInterval=null;}try{if(cloudUser)localStorage.removeItem("ugcActiveTrade_"+cloudUser.uid);}catch(e){}activeTradeId="";activeTradeData=null;$("liveTradeRoom").hidden=true;$("tradeIdle").hidden=false;$("tradePanel").hidden=true;tradeMessage(message||"");}
 async function loadOwnInventoryAfterTrade(){const snap=await cloudDB.collection("playerSaves").doc(cloudUser.uid).get();if(snap.exists){inventory=Array.isArray(snap.data().inventory)?snap.data().inventory:[];savedAt=Number(snap.data().savedAt)||Date.now();saveConfig();renderInventory();}}
-let tradeWriteQueue=Promise.resolve(),pendingTradeWrites=0,tradeAddCooldownUntil=0;
-function applyLocalTradeChange(entry,delta){if(!activeTradeData)return false;const mine=cloudUser.uid===activeTradeData.fromUid?"fromOffer":"toOffer",key=tradeKey(entry),list=offerMap(activeTradeData,mine).map(x=>({...x})),found=list.find(x=>tradeKey(x)===key);if(delta>0){const owned=inventory.find(x=>tradeKey(x)===key),already=Number(found?.count)||0;if(!owned||Number(owned.count)-already<1){tradeMessage("No tienes más copias disponibles.");return false;}if(found)found.count++;else list.push({...owned,count:1});}else{if(!found)return false;found.count--;if(found.count<=0)list.splice(list.indexOf(found),1);}activeTradeData[mine]=list;activeTradeData.fromConfirmed=false;activeTradeData.toConfirmed=false;activeTradeData.countdownStartedMs=null;renderLiveTrade(activeTradeData);return true;}
+let tradeWriteQueue=Promise.resolve(),pendingTradeWrites=0,tradeAddCooldownUntil=0,tradeRemoveCooldownUntil=0;
+function applyLocalTradeChange(entry,delta){
+ if(!activeTradeData||!cloudUser)return false;
+ const mine=cloudUser.uid===activeTradeData.fromUid?"fromOffer":"toOffer";
+ const key=tradeKey(entry),list=offerMap(activeTradeData,mine).map(x=>({...x}));
+ const found=list.find(x=>tradeKey(x)===key);
+ if(delta>0){
+  const owned=inventory.find(x=>tradeKey(x)===key),already=Number(found?.count)||0;
+  if(!owned||already+1>Number(owned.count)){tradeMessage("No tienes más copias disponibles.");return false;}
+  if(found)found.count++;else list.push({...owned,count:1});
+ }else{
+  if(!found)return false;
+  found.count--;
+  if(found.count<=0)list.splice(list.indexOf(found),1);
+ }
+ activeTradeData[mine]=list;
+ activeTradeData.fromConfirmed=false;activeTradeData.toConfirmed=false;activeTradeData.countdownStartedMs=null;
+ renderLiveTrade(activeTradeData);
+ return true;
+}
 function changeTradeOffer(entry,delta){
  if(!activeTradeId||!activeTradeData||activeTradeData.status!=="active")return false;
- if(delta>0&&Date.now()<tradeAddCooldownUntil){tradeMessage("Espera medio segundo para colocar otra carta.");return false;}
- const id=activeTradeId,mine=cloudUser.uid===activeTradeData.fromUid?"fromOffer":"toOffer",key=tradeKey(entry);
- if(delta>0){const owned=inventory.find(x=>tradeKey(x)===key),already=Number(offerMap(activeTradeData,mine).find(x=>tradeKey(x)===key)?.count)||0;if(!owned||Number(owned.count)-already<1){tradeMessage("No tienes más copias disponibles.");return false;}tradeAddCooldownUntil=Date.now()+500;}
- pendingTradeWrites++;renderTradePicker();
+ // Evita dobles toques al agregar o quitar cartas.
+ if(delta>0&&Date.now()<tradeAddCooldownUntil)return false;
+ if(delta<0&&Date.now()<tradeRemoveCooldownUntil)return false;
+ const id=activeTradeId,mine=cloudUser.uid===activeTradeData.fromUid?"fromOffer":"toOffer";
+ const key=tradeKey(entry);
+ // El jugador ve el cambio inmediatamente; Firestore se sincroniza en segundo plano.
+ if(!applyLocalTradeChange(entry,delta))return false;
+ if(delta>0){
+  tradeAddCooldownUntil=Date.now()+400;
+  renderTradePicker();
+  setTimeout(()=>{if(activeTradeId===id)renderTradePicker();},410);
+ }else if(delta<0){
+  tradeRemoveCooldownUntil=Date.now()+250;
+  renderTradeStack("tradeSelfStack",offerMap(activeTradeData,mine),true);
+  setTimeout(()=>{if(activeTradeId===id)renderTradeStack("tradeSelfStack",offerMap(activeTradeData,mine),true);},260);
+ }
+ pendingTradeWrites++;
  const task=async()=>{
-  const ref=cloudDB.collection("trades").doc(id),confirm=mine==="fromOffer"?"fromConfirmed":"toConfirmed";let committedList=[];
+  const ref=cloudDB.collection("trades").doc(id);
   await cloudDB.runTransaction(async tx=>{
-   const snap=await tx.get(ref);if(!snap.exists)throw new Error("Trade no encontrado.");const d=snap.data();if(d.status!=="active")throw new Error("El trade ya no admite cambios.");
-   let list=Array.isArray(d[mine])?d[mine].map(x=>({...x})):[],found=list.find(x=>tradeKey(x)===key);
-   if(delta>0){const invSnap=await tx.get(cloudDB.collection("playerSaves").doc(cloudUser.uid));const inv=invSnap.exists?invSnap.data().inventory||[]:[];const owned=inv.find(x=>tradeKey(x)===key),already=Number(found?.count)||0;if(!owned||Number(owned.count)-already<1)throw new Error("No tienes más copias disponibles.");if(found)found.count++;else list.push({...owned,count:1});}
-   else if(found){found.count--;list=list.filter(x=>Number(x.count)>0);}else throw new Error("La carta ya no está en la oferta.");
-   committedList=list;tx.update(ref,{[mine]:list,[confirm]:false,fromConfirmed:false,toConfirmed:false,countdownStartedMs:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const snap=await tx.get(ref);
+   if(!snap.exists)throw new Error("Trade no encontrado.");
+   const d=snap.data();
+   if(d.status!=="active")throw new Error("El trade ya no admite cambios.");
+   const list=Array.isArray(d[mine])?d[mine].map(x=>({...x})):[];
+   const found=list.find(x=>tradeKey(x)===key);
+   if(delta>0){
+    const saveSnap=await tx.get(cloudDB.collection("playerSaves").doc(cloudUser.uid));
+    const inv=saveSnap.exists&&Array.isArray(saveSnap.data().inventory)?saveSnap.data().inventory:[];
+    const owned=inv.find(x=>tradeKey(x)===key),already=Number(found?.count)||0;
+    if(!owned||already+1>Number(owned.count))throw new Error("No tienes más copias disponibles.");
+    if(found)found.count++;else list.push({...owned,count:1});
+   }else{
+    if(!found)throw new Error("La carta ya no está en la oferta.");
+    found.count--;if(found.count<=0)list.splice(list.indexOf(found),1);
+   }
+   tx.update(ref,{[mine]:list,fromConfirmed:false,toConfirmed:false,countdownStartedMs:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   });
-  if(activeTradeId===id&&activeTradeData){activeTradeData[mine]=committedList;activeTradeData.fromConfirmed=false;activeTradeData.toConfirmed=false;activeTradeData.countdownStartedMs=null;renderLiveTrade({...activeTradeData,[mine]:committedList});}
  };
- tradeWriteQueue=tradeWriteQueue.then(task).catch(async e=>{tradeMessage(e.message||"No se pudo actualizar la oferta.");try{const snap=await cloudDB.collection("trades").doc(id).get();if(snap.exists&&activeTradeId===id)renderLiveTrade({id,...snap.data()});}catch(_){}}).finally(()=>{pendingTradeWrites=Math.max(0,pendingTradeWrites-1);if(!pendingTradeWrites&&activeTradeId===id)cloudDB.collection("trades").doc(id).get().then(snap=>{if(snap.exists&&activeTradeId===id)renderLiveTrade({id,...snap.data()});}).catch(()=>{});});
+ tradeWriteQueue=tradeWriteQueue.then(task).catch(e=>{
+  // No reconstruir la interfaz en mitad de la cola: evita que la carta desaparezca y reaparezca.
+  tradeMessage(e.message||"No se pudo actualizar la oferta.");
+ }).finally(()=>{
+  pendingTradeWrites=Math.max(0,pendingTradeWrites-1);
+  if(!pendingTradeWrites&&activeTradeId===id){
+   cloudDB.collection("trades").doc(id).get().then(snap=>{if(snap.exists&&activeTradeId===id)renderLiveTrade({id,...snap.data()});}).catch(()=>{});
+  }
+ });
  return true;
 }
 async function inviteTrade(){if(!cloudUser||!cloudDB)return;const username=$("tradeTargetUsername").value.trim();if(!username){tradeMessage("Escribe un nombre de usuario.");return;}const btn=$("sendTradeInvite");btn.disabled=true;try{const nameSnap=await cloudDB.collection("usernames").doc(username.toLowerCase()).get();if(!nameSnap.exists)throw new Error("No existe ese usuario.");const toUid=nameSnap.data().uid;if(!toUid||toUid===cloudUser.uid)throw new Error("No puedes hacer trade contigo mismo.");const profile=await cloudDB.collection("players").doc(toUid).get();const toUsername=profile.exists?profile.data().username:username;const ref=cloudDB.collection("trades").doc();await ref.set({fromUid:cloudUser.uid,fromUsername:cloudUsername,toUid,toUsername,status:"invited",fromOffer:[],toOffer:[],fromConfirmed:false,toConfirmed:false,createdMs:Date.now(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("tradeTargetUsername").value="";$("tradeSearchBox").hidden=true;tradeMessage("Solicitud enviada a @"+toUsername+". Esperando que acepte...");watchTradeRoom(ref.id);}catch(e){tradeMessage(e.message||"No se pudo buscar al usuario.");}finally{btn.disabled=false;}}
@@ -1004,7 +1128,7 @@ async function confirmLiveTrade(){if(!activeTradeId||!activeTradeData)return;con
 async function finishLiveTrade(id){if(activeTradeData&&(cloudUser.uid===activeTradeData.fromUid?activeTradeData.fromDone:activeTradeData.toDone))return;const ref=cloudDB.collection("trades").doc(id),ownSave=cloudDB.collection("playerSaves").doc(cloudUser.uid),isFrom=cloudUser.uid===activeTradeData?.fromUid,doneField=isFrom?"fromDone":"toDone",ownOffer=isFrom?"fromOffer":"toOffer",otherOffer=isFrom?"toOffer":"fromOffer";try{await cloudDB.runTransaction(async tx=>{const tradeSnap=await tx.get(ref),saveSnap=await tx.get(ownSave);if(!tradeSnap.exists||!saveSnap.exists)return;const d=tradeSnap.data();if(d.status!=="countdown"||Date.now()<(d.countdownStartedMs||0)+5000||!d.fromConfirmed||!d.toConfirmed||d[doneField])return;const ownInventory=subtractTradeOffers(saveSnap.data().inventory||[],d[ownOffer]||[]),nextInventory=mergeTradeItems(ownInventory,d[otherOffer]||[]);tx.set(ownSave,{...saveSnap.data(),inventory:nextInventory,savedAt:Date.now(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});const otherDone=isFrom?d.toDone:d.fromDone;tx.update(ref,{[doneField]:true,status:otherDone?"completed":"countdown",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});await loadOwnInventoryAfterTrade();}catch(e){console.error(e);tradeMessage(e.message||"No se pudo completar el trade.");}}
 async function rejectLiveTrade(){if(!activeTradeId)return;try{await cloudDB.collection("trades").doc(activeTradeId).update({status:"rejected",rejectedBy:cloudUser.uid,rejectedAt:firebase.firestore.FieldValue.serverTimestamp()});closeLiveTrade("Trade rechazado.");}catch(e){tradeMessage(e.message||"No se pudo rechazar.");}}
 function startTradeListeners(){tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];if(!cloudUser||!cloudDB)return;if(tradeInviteUnsub)tradeInviteUnsub();tradeInviteUnsub=cloudDB.collection("trades").where("toUid","==",cloudUser.uid).onSnapshot(snap=>{const invite=snap.docs.find(d=>d.data().status==="invited");const box=$("incomingTradeInvite");if(!invite){box.hidden=true;box.innerHTML="";return;}const d=invite.data();$("tradePanel").hidden=false;box.hidden=false;box.innerHTML=`<div class="trade-invite"><b>@${esc(d.fromUsername||"Jugador")} quiere hacer un trade contigo.</b><br><button type="button" data-accept-invite="${invite.id}">ACEPTAR TRADE</button><button type="button" class="secondary" data-reject-invite="${invite.id}">RECHAZAR</button></div>`;});}
-$("openTradeSearch").addEventListener("click",()=>{$("tradePanel").hidden=false;$("tradeSearchBox").hidden=false;$("tradeTargetUsername").focus();});$("cancelTradeSearch").addEventListener("click",()=>{$("tradeSearchBox").hidden=true;$("tradePanel").hidden=true;});$("sendTradeInvite").addEventListener("click",inviteTrade);$("confirmLiveTrade").addEventListener("click",confirmLiveTrade);$("rejectLiveTrade").addEventListener("click",rejectLiveTrade);$("tradePickerCards").addEventListener("click",e=>{const b=e.target.closest("[data-add-trade]");if(!b||Date.now()<tradeAddCooldownUntil)return;const entry=inventory.find(x=>tradeKey(x)===b.dataset.addTrade);if(entry)changeTradeOffer(entry,1);});$("incomingTradeInvite").addEventListener("click",e=>{const a=e.target.closest("[data-accept-invite]"),r=e.target.closest("[data-reject-invite]");if(a)respondTradeInvite(a.dataset.acceptInvite,true);if(r)respondTradeInvite(r.dataset.rejectInvite,false);});
+$("openTradeSearch").addEventListener("click",()=>{$("tradePanel").hidden=false;$("tradeSearchBox").hidden=false;$("tradeTargetUsername").focus();});$("cancelTradeSearch").addEventListener("click",()=>{$("tradeSearchBox").hidden=true;$("tradePanel").hidden=true;});$("sendTradeInvite").addEventListener("click",inviteTrade);$("confirmLiveTrade").addEventListener("click",confirmLiveTrade);$("rejectLiveTrade").addEventListener("click",rejectLiveTrade);$("tradePickerCards").addEventListener("click",e=>{const b=e.target.closest("[data-add-trade]");if(!b)return;const entry=inventory.find(x=>tradeKey(x)===b.dataset.addTrade);if(entry)changeTradeOffer(entry,1);});$("incomingTradeInvite").addEventListener("click",e=>{const a=e.target.closest("[data-accept-invite]"),r=e.target.closest("[data-reject-invite]");if(a)respondTradeInvite(a.dataset.acceptInvite,true);if(r)respondTradeInvite(r.dataset.rejectInvite,false);});
 const ADMIN_EMAIL="lemeselian91@gmail.com";
 function grantStatus(message){const el=$("grantStatus");if(el)el.textContent=message;}
 function refreshGrantOptions(){
