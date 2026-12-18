@@ -187,7 +187,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .live-trade-columns{display:flex;flex-direction:column;gap:12px;}
 .live-trade-side{width:100%;min-width:0;}
 .trade-card-stack{justify-content:flex-start;min-height:150px;gap:0;}
-.trade-stack-card{margin-left:-22px;animation:none;}
+.trade-stack-card{margin-left:-27px;animation:none;}
 .trade-stack-card:first-child{margin-left:0;}
 .trade-stack-card.trade-card-arrive{animation:tradeCardArrive .68s cubic-bezier(.16,1,.3,1) both;}
 @keyframes tradeCardArrive{
@@ -199,10 +199,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .trade-pick-item.is-offered{border-color:#8d78ff;box-shadow:inset 0 0 0 1px #8d78ff55;}
 .trade-pick-item:disabled{opacity:.72;}
 @media(max-width:520px){
- .trade-stack-card{margin-left:-25px;}
+ .trade-stack-card{margin-left:-30px;}
  .trade-stack-card:first-child{margin-left:0;}
  .inventory-item{grid-template-columns:none;}
 }
+
+/* Efectos: nombres grandes, gruesos y con su color real. */
+.inventory-item .inv-effects{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:14px;line-height:1.25;font-weight:1000;}
+.inventory-item .inv-effects [data-inv-effect]{display:inline-block;font-size:14px;font-weight:1000;letter-spacing:.15px;text-shadow:0 1px 2px #000,0 0 5px #0009;}
+.trade-pick-info{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;}
+.trade-pick-name{font-size:13px;line-height:1.2;font-weight:1000;overflow-wrap:anywhere;}
+.trade-pick-effect{display:block;font-size:13px;line-height:1.15;font-weight:1000;letter-spacing:.15px;text-shadow:0 1px 2px #000,0 0 5px #0009;overflow-wrap:anywhere;}
+.trade-pick-availability{font-size:10px;color:#cbd5e1;font-weight:800;}
+.trade-effect-tags{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:100%;margin-top:2px;}
+.trade-effect-tag{font-size:7px;line-height:1.15;font-weight:1000;letter-spacing:.1px;text-shadow:0 1px 2px #000,0 0 4px #000b;overflow-wrap:anywhere;text-align:center;}
+.trade-stack-card .info{gap:2px;}
+.trade-stack-card .trade-effect-tag{font-size:7px;}
+.trade-stack-card.trade-card-leave{pointer-events:none;animation:tradeCardLeave .2s ease-in forwards!important;}
+@keyframes tradeCardLeave{to{transform:translateX(22px) translateY(5px) scale(.94);opacity:0;}}
 </style></head>
 <body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Correo, nombre de usuario y contraseña.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="createAccount" type="button">Crear cuenta</button><button id="loginAccount" type="button" class="secondary">Iniciar sesión</button><p id="accountStatus" class="account-status">No se envía ningún correo. Tu progreso se guarda en tu cuenta.</p></div></div>
 <main>
@@ -879,7 +893,7 @@ async function handleSignedIn(user){
 let activeTradeId="",activeTradeData=null,tradeRoomUnsub=null,tradeInviteUnsub=null,tradeTimerInterval=null;
 function tradeMessage(message){const el=$("tradeStatus");if(el)el.textContent=message;}
 function tradeKey(entry){return entry.key||((entry.name||"")+"|"+(entry.effects||[]).join("+"));}
-function tradeCardLabel(entry){return (entry.name||"Carta")+(entry.effects&&entry.effects.length?" · "+entry.effects.join(" + "):"");}
+function tradeCardLabel(entry){return entry.name||"Carta";}
 function mergeTradeItems(target,items){const out=Array.isArray(target)?target.map(x=>({...x})):[];(items||[]).forEach(item=>{const key=tradeKey(item);let found=out.find(x=>tradeKey(x)===key);if(!found){found={...item,count:0};out.push(found);}found.count=(Number(found.count)||0)+(Number(item.count)||0);});return out.filter(x=>(Number(x.count)||0)>0);}
 function subtractTradeOffers(source,items){let out=(source||[]).map(x=>({...x}));(items||[]).forEach(item=>{const key=tradeKey(item),entry=out.find(x=>tradeKey(x)===key),qty=Number(item.count)||0;if(!entry||Number(entry.count)<qty)throw new Error("Uno de los jugadores ya no tiene todas las cartas ofrecidas.");entry.count-=qty;});return out.filter(x=>(Number(x.count)||0)>0);}
 function offerMap(data,side){return Array.isArray(data?.[side])?data[side]:[];}
@@ -888,6 +902,8 @@ function buildTradeCard(entry){
  const front=document.createElement("div");front.className="front";front.innerHTML='<div class="card-top"></div><div class="object-media"></div><div class="info"><div class="card-name"></div><div class="rarity"></div><div class="meta"><span class="number"></span><span class="stars"></span></div><div class="description"></div></div><div class="glare"></div>';
  const body=applied.length&&applied[applied.length-1].bodyColor?applied[applied.length-1].bodyColor:(item.bodyColor||"#202b3c");front.style.setProperty("--card-body",body);front.style.setProperty("--card-edge",darkenPaint(body));
  const suffix=applied.map(x=>x.name).filter(Boolean).join(" ");[".card-top",".card-name"].forEach(sel=>{const el=front.querySelector(sel);el.textContent=(item.name||entry.name||"Carta")+(suffix?" "+suffix:"");styleText(el,applied.length&&applied[applied.length-1].nameColor||item.nameColor,applied.length&&applied[applied.length-1].nameAnimation||item.nameAnimation,!!item.rainbow);});
+ const info=front.querySelector(".info");
+ if(applied.length){const tags=document.createElement("div");tags.className="trade-effect-tags";applied.forEach(fx=>{if(!fx.name)return;const tag=document.createElement("span");tag.className="trade-effect-tag";tag.textContent=fx.name;styleText(tag,fx.nameColor,fx.nameAnimation,fx.nameAnimation==="rainbow");tags.appendChild(tag);});info.insertBefore(tags,front.querySelector(".rarity"));}
  const media=front.querySelector(".object-media");if(item.image){const img=document.createElement("img");img.className="object-image";img.src=item.image;img.alt=item.name||"";media.appendChild(img);}else media.textContent="✦";
  const rarity=front.querySelector(".rarity"),rar=rarities.find(x=>x.name===item.rarity);rarity.textContent=item.rarity||entry.rarity||"";if(rar){rarity.style.background=rar.color||"#777";rarity.style.color=rar.textColor||"#fff";}
  front.querySelector(".number").textContent=cardNumber(item);front.querySelector(".stars").textContent="★".repeat(Math.max(0,Math.min(30,(Number(item.stars)||0)+applied.reduce((n,x)=>n+(Number(x.stars)||0),0))));front.querySelector(".description").textContent=[item.description,...applied.map(x=>x.descriptionExtra).filter(Boolean)].filter(Boolean).join("\n");
@@ -896,13 +912,18 @@ function buildTradeCard(entry){
 }
 function renderTradeStack(target,items,editable){
  const box=$(target);if(!box)return;
- if(!items.length){box.innerHTML='<span class="trade-stack-empty">Sin cartas apiladas</span>';return;}
  box.querySelector(".trade-stack-empty")?.remove();
+ if(!items.length){
+  [...box.querySelectorAll(".trade-stack-card")].forEach(node=>{if(node.classList.contains("trade-card-leave"))return;node.classList.remove("trade-card-arrive");node.classList.add("trade-card-leave");setTimeout(()=>{if(node.classList.contains("trade-card-leave"))node.remove();},220);});
+  if(!box.querySelector(".trade-stack-empty")){const empty=document.createElement("span");empty.className="trade-stack-empty";empty.textContent="Sin cartas apiladas";box.appendChild(empty);}
+  return;
+ }
  const wanted=new Set();
  items.forEach((entry,index)=>{
   const key=tradeKey(entry);wanted.add(key);
   let wrap=[...box.querySelectorAll(".trade-stack-card")].find(node=>node.dataset.tradeKey===key);
   const isNew=!wrap;
+  if(wrap)wrap.classList.remove("trade-card-leave");
   if(!wrap){
    wrap=document.createElement("div");wrap.className="trade-stack-card";wrap.dataset.tradeKey=key;
    wrap.appendChild(buildTradeCard(entry));
@@ -920,7 +941,7 @@ function renderTradeStack(target,items,editable){
   wrap.dataset.count=String(next);
   if(isNew||next>previous){wrap.classList.remove("trade-card-arrive");void wrap.offsetWidth;wrap.classList.add("trade-card-arrive");}
  });
- [...box.querySelectorAll(".trade-stack-card")].forEach(node=>{if(!wanted.has(node.dataset.tradeKey))node.remove();});
+ [...box.querySelectorAll(".trade-stack-card")].forEach(node=>{if(!wanted.has(node.dataset.tradeKey)&&!node.classList.contains("trade-card-leave")){node.classList.remove("trade-card-arrive");node.classList.add("trade-card-leave");setTimeout(()=>{if(node.classList.contains("trade-card-leave"))node.remove();},220);}});
 }
 function renderTradePicker(){
  const box=$("tradePickerCards");if(!box)return;
@@ -942,7 +963,10 @@ function renderTradePicker(){
   const img=button.querySelector("img");if(img&&img.getAttribute("src")!==x.image)img.src=x.image;
   const info=button.querySelector(".trade-pick-info");
   const available=Math.max(0,(Number(x.count)||0)-(held.get(key)||0));
-  info.innerHTML="<b>"+esc(tradeCardLabel(x))+"</b><br>"+(available>0?"Disponibles: "+available:"Todas ofrecidas");
+  info.replaceChildren();
+  const title=document.createElement("b");title.className="trade-pick-name";title.textContent=tradeCardLabel(x);info.appendChild(title);
+  (Array.isArray(x.effects)?x.effects:[]).forEach(name=>{const fx=effects.find(z=>z.name===name);const tag=document.createElement("strong");tag.className="trade-pick-effect";tag.textContent=name;if(fx)styleText(tag,fx.nameColor,fx.nameAnimation,fx.nameAnimation==="rainbow");info.appendChild(tag);});
+  const status=document.createElement("small");status.className="trade-pick-availability";status.textContent=available>0?"Disponibles: "+available:"Todas ofrecidas";info.appendChild(status);
   button.classList.toggle("is-offered",(held.get(key)||0)>0);
   button.disabled=Date.now()<tradeAddCooldownUntil||available<=0;
  });
@@ -958,39 +982,20 @@ function changeTradeOffer(entry,delta){
  if(!activeTradeId||!activeTradeData||activeTradeData.status!=="active")return false;
  if(delta>0&&Date.now()<tradeAddCooldownUntil){tradeMessage("Espera medio segundo para colocar otra carta.");return false;}
  const id=activeTradeId,mine=cloudUser.uid===activeTradeData.fromUid?"fromOffer":"toOffer",key=tradeKey(entry);
- if(!applyLocalTradeChange(entry,delta))return false;
- if(delta>0){
-  tradeAddCooldownUntil=Date.now()+500;
-  renderTradePicker();
-  setTimeout(()=>{if(activeTradeId===id)renderTradePicker();},510);
- }
- pendingTradeWrites++;
+ if(delta>0){const owned=inventory.find(x=>tradeKey(x)===key),already=Number(offerMap(activeTradeData,mine).find(x=>tradeKey(x)===key)?.count)||0;if(!owned||Number(owned.count)-already<1){tradeMessage("No tienes más copias disponibles.");return false;}tradeAddCooldownUntil=Date.now()+500;}
+ pendingTradeWrites++;renderTradePicker();
  const task=async()=>{
-  const ref=cloudDB.collection("trades").doc(id),confirm=mine==="fromOffer"?"fromConfirmed":"toConfirmed";
+  const ref=cloudDB.collection("trades").doc(id),confirm=mine==="fromOffer"?"fromConfirmed":"toConfirmed";let committedList=[];
   await cloudDB.runTransaction(async tx=>{
-   const snap=await tx.get(ref);if(!snap.exists)throw new Error("Trade no encontrado.");
-   const d=snap.data();if(d.status!=="active")throw new Error("El trade ya no admite cambios.");
+   const snap=await tx.get(ref);if(!snap.exists)throw new Error("Trade no encontrado.");const d=snap.data();if(d.status!=="active")throw new Error("El trade ya no admite cambios.");
    let list=Array.isArray(d[mine])?d[mine].map(x=>({...x})):[],found=list.find(x=>tradeKey(x)===key);
-   if(delta>0){
-    const invSnap=await tx.get(cloudDB.collection("playerSaves").doc(cloudUser.uid));
-    const inv=invSnap.exists?invSnap.data().inventory||[]:[];
-    const owned=inv.find(x=>tradeKey(x)===key),already=Number(found?.count)||0;
-    if(!owned||Number(owned.count)-already<1)throw new Error("No tienes más copias disponibles.");
-    if(found)found.count++;else list.push({...owned,count:1});
-   }else if(found){found.count--;list=list.filter(x=>Number(x.count)>0);}
-   else throw new Error("La carta ya no está en la oferta.");
-   tx.update(ref,{[mine]:list,[confirm]:false,fromConfirmed:false,toConfirmed:false,countdownStartedMs:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   if(delta>0){const invSnap=await tx.get(cloudDB.collection("playerSaves").doc(cloudUser.uid));const inv=invSnap.exists?invSnap.data().inventory||[]:[];const owned=inv.find(x=>tradeKey(x)===key),already=Number(found?.count)||0;if(!owned||Number(owned.count)-already<1)throw new Error("No tienes más copias disponibles.");if(found)found.count++;else list.push({...owned,count:1});}
+   else if(found){found.count--;list=list.filter(x=>Number(x.count)>0);}else throw new Error("La carta ya no está en la oferta.");
+   committedList=list;tx.update(ref,{[mine]:list,[confirm]:false,fromConfirmed:false,toConfirmed:false,countdownStartedMs:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   });
+  if(activeTradeId===id&&activeTradeData){activeTradeData[mine]=committedList;activeTradeData.fromConfirmed=false;activeTradeData.toConfirmed=false;activeTradeData.countdownStartedMs=null;renderLiveTrade({...activeTradeData,[mine]:committedList});}
  };
- tradeWriteQueue=tradeWriteQueue.then(task).catch(async e=>{
-  tradeMessage(e.message||"No se pudo actualizar la oferta.");
-  try{const snap=await cloudDB.collection("trades").doc(id).get();if(snap.exists&&activeTradeId===id)renderLiveTrade({id,...snap.data()});}catch(_){}
- }).finally(()=>{
-  pendingTradeWrites=Math.max(0,pendingTradeWrites-1);
-  if(!pendingTradeWrites&&activeTradeId===id){
-   cloudDB.collection("trades").doc(id).get().then(snap=>{if(snap.exists&&activeTradeId===id)renderLiveTrade({id,...snap.data()});}).catch(()=>{});
-  }
- });
+ tradeWriteQueue=tradeWriteQueue.then(task).catch(async e=>{tradeMessage(e.message||"No se pudo actualizar la oferta.");try{const snap=await cloudDB.collection("trades").doc(id).get();if(snap.exists&&activeTradeId===id)renderLiveTrade({id,...snap.data()});}catch(_){}}).finally(()=>{pendingTradeWrites=Math.max(0,pendingTradeWrites-1);if(!pendingTradeWrites&&activeTradeId===id)cloudDB.collection("trades").doc(id).get().then(snap=>{if(snap.exists&&activeTradeId===id)renderLiveTrade({id,...snap.data()});}).catch(()=>{});});
  return true;
 }
 async function inviteTrade(){if(!cloudUser||!cloudDB)return;const username=$("tradeTargetUsername").value.trim();if(!username){tradeMessage("Escribe un nombre de usuario.");return;}const btn=$("sendTradeInvite");btn.disabled=true;try{const nameSnap=await cloudDB.collection("usernames").doc(username.toLowerCase()).get();if(!nameSnap.exists)throw new Error("No existe ese usuario.");const toUid=nameSnap.data().uid;if(!toUid||toUid===cloudUser.uid)throw new Error("No puedes hacer trade contigo mismo.");const profile=await cloudDB.collection("players").doc(toUid).get();const toUsername=profile.exists?profile.data().username:username;const ref=cloudDB.collection("trades").doc();await ref.set({fromUid:cloudUser.uid,fromUsername:cloudUsername,toUid,toUsername,status:"invited",fromOffer:[],toOffer:[],fromConfirmed:false,toConfirmed:false,createdMs:Date.now(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("tradeTargetUsername").value="";$("tradeSearchBox").hidden=true;tradeMessage("Solicitud enviada a @"+toUsername+". Esperando que acepte...");watchTradeRoom(ref.id);}catch(e){tradeMessage(e.message||"No se pudo buscar al usuario.");}finally{btn.disabled=false;}}
