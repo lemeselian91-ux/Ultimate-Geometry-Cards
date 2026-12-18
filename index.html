@@ -17,7 +17,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pack-area{display:flex;flex-direction:column;align-items:center;gap:20px;min-height:490px;justify-content:center;width:100%}
 .buy-area{min-height:440px;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}.buy-area button{font-size:18px;padding:16px 26px}.buy-note{color:var(--muted);font-size:13px;text-align:center}.pack-wrap[hidden],.buy-area[hidden]{display:none!important}.token-shake{animation:tokenShake .38s ease}@keyframes tokenShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}.token-float{position:fixed;z-index:1000;pointer-events:none;font-weight:950;color:#ff4c55;text-shadow:0 2px 5px #000;font-size:18px;animation:tokenFall .9s ease-in forwards}@keyframes tokenFall{to{transform:translateY(65px);opacity:0}}.inventory-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}.inventory-item{display:flex;align-items:center;gap:9px;padding:9px;background:#111827;border:1px solid #ffffff24;border-radius:11px}.inventory-item img{width:54px;height:42px;object-fit:contain}.inventory-item .inv-info{flex:1;min-width:0;font-size:12px}.inventory-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-weight:800}.inventory-controls{display:flex;align-items:center;gap:6px;flex:none}.inventory-controls button{width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:9px;font-size:18px;line-height:1;box-shadow:none}.inventory-lock{background:#34435e}.inventory-delete{background:#9f2638}.inventory-item.is-locked{border-color:#eab30888}.inventory-item.is-locked .inv-info strong{color:#facc15}
 .pack-wrap{position:relative;width:360px;max-width:100%;height:440px;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center}
-.pack-inner{position:relative;width:190px;height:270px;flex:none}
+.pack-inner{position:relative;width:190px;height:270px;flex:none;transform:none!important;filter:drop-shadow(0 20px 24px #000b)}
+.pack-wrap:hover .pack-inner{transform:none!important}
+.pack,.pack-piece{border-radius:5px 5px 8px 8px;background:linear-gradient(112deg,#242424 0%,#080808 18%,#333 38%,#101010 61%,#292929 82%,#080808 100%);border:1px solid #777;box-shadow:inset 2px 2px 0 #ffffff40,inset -5px -7px 14px #000d,0 2px 0 #555,0 14px 30px #000c}
+.pack:before,.pack-piece:before{top:9px;left:9px;right:9px;height:1px;background:linear-gradient(90deg,transparent,#eee9,transparent);opacity:.75}
+.pack:after,.pack-piece:after{bottom:10px;left:9px;right:9px;height:1px;background:#aaa;opacity:.3}
+.pack-art{font-size:0;filter:drop-shadow(0 5px 6px #0009);transform:translateY(-4px)}
+.pack-art svg{width:150px;height:130px;display:block}
+.pack-brand{position:absolute;top:18px;left:0;right:0;text-align:center;color:#aaa;font:900 10px/1 monospace;letter-spacing:2px;text-shadow:0 1px 2px #000}
+.pack-name{bottom:42px;color:#eee;font:950 12px/1 monospace;letter-spacing:2px;text-shadow:0 2px 3px #000}
+.pack-edition{position:absolute;bottom:20px;color:#888;font:700 8px/1 monospace;letter-spacing:2px}
 .pack,.pack-piece{position:absolute;inset:0;border-radius:18px 18px 22px 22px;background:linear-gradient(135deg,#5c4bd1,#242c78 55%,#141b49);border:2px solid #a9a0ff;box-shadow:0 18px 45px #0008,inset 0 0 30px #ffffff22;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pack:before,.pack:after,.pack-piece:before,.pack-piece:after{content:"";position:absolute;left:0;right:0;height:17px;background:repeating-linear-gradient(90deg,#ffffff55 0 3px,transparent 3px 6px);opacity:.55;pointer-events:none}
 .pack:before,.pack-piece:before{top:0}.pack:after,.pack-piece:after{bottom:0}
@@ -41,7 +50,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .back{background:linear-gradient(145deg,#5144a4,#171c39);display:flex;align-items:center;justify-content:center}
 .back:before{content:"";position:absolute;inset:9px;border:2px solid #c7bdff99;border-radius:9px}
 .back span{font-size:42px;color:#eee8ff}
-.front{transform:rotateY(180deg);background:var(--card-edge,#111827);display:flex;flex-direction:column;align-items:stretch;padding:11px;gap:6px;isolation:isolate;border:2px solid #ffffff35;box-shadow:0 10px 26px #0009,inset 0 1px 0 #ffffff55,inset 0 -3px 0 #0005}
+.front{transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card-edge,#111827);display:flex;flex-direction:column;align-items:stretch;padding:11px;gap:6px;isolation:isolate;border:2px solid #ffffff35;box-shadow:0 10px 26px #0009,inset 0 1px 0 #ffffff55,inset 0 -3px 0 #0005}
 .front:before{content:"";position:absolute;inset:4px;border-radius:10px;background:var(--card-body,#202b3c);z-index:0;box-shadow:inset 0 1px 5px #ffffff20,inset 0 -4px 9px #0003}
 .front:after{content:"";position:absolute;inset:8px;border:1px solid #ffffff35;border-radius:8px;z-index:2;pointer-events:none}
 .front>*{position:relative;z-index:1}
@@ -51,11 +60,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .grad-text,.wave-text{-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 1px 2px #000a)}
 .wave-text{background-image:var(--wave);background-size:200% 100%;background-repeat:repeat-x;animation:waveMove var(--wave-time,5s) linear infinite}
 .card-top{text-align:center;font-weight:900;font-size:clamp(12px,1.4vw,16px);line-height:1.15;overflow-wrap:anywhere;min-height:18px;text-shadow:0 1px 3px #000a}
-.object-media{aspect-ratio:16/9;width:100%;flex:0 0 auto;overflow:hidden;border-radius:8px;padding:3px;background:var(--card-edge,#111827);border:1px solid #ffffff55;box-shadow:0 3px 8px #0006,inset 0 1px 0 #ffffff55}
+.object-media{aspect-ratio:16/9;width:100%;min-height:34px;flex:0 0 auto;overflow:hidden;border-radius:8px;padding:3px;background:var(--card-edge,#111827);border:1px solid #ffffff55;box-shadow:0 3px 8px #0006,inset 0 1px 0 #ffffff55}
 .object-image{height:100%;width:100%;object-fit:contain;border-radius:4px;display:block;background:#0002}
 .image-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:34px;background:#0002;border-radius:4px}
-.info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;flex:1;min-height:0;padding:0 2px}
-.card-name{font-weight:900;font-size:clamp(12px,1.3vw,15px);line-height:1.15;overflow-wrap:anywhere;text-shadow:0 1px 3px #000a}
+.info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;flex:1;min-height:0;padding:0 2px;overflow:hidden}
+.card-name{font-weight:900;font-size:clamp(11px,1.3vw,15px);line-height:1.15;overflow-wrap:anywhere;text-shadow:0 1px 3px #000a}
 .rarity{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:900;color:#fff;text-shadow:0 1px 3px #0008;background:#777;border:1px solid #ffffff55}
 .rarity:empty{display:none}
 .meta{display:flex;justify-content:space-between;align-items:center;width:100%;gap:6px}
@@ -258,7 +267,7 @@ button:disabled{opacity:.42;filter:grayscale(.55)}
 .card.flipped .front{box-shadow:0 0 0 1px #6af3e2,0 0 18px #27d9e833,inset 0 1px 0 #ffffff55}
 #finish{color:#b8ff43;font-weight:900;letter-spacing:.4px}.progress{color:#9aa9b5;font:700 12px monospace;letter-spacing:.4px}
 .trade-panel{background:#080c11;border:1px solid #26323d;border-radius:4px}.trade-stack-card{border-radius:4px}.trade-stack-card .front{border-radius:4px}
-@media(max-width:700px){.ugc-header{align-items:flex-start}.ugc-brand h1{font-size:13px}.ugc-header-actions{max-width:52%}.ugc-header-actions button:not(.settings-gear){font-size:10px;padding:8px}.pack-wrap{height:420px}.pack-inner{transform:scale(.94) rotateY(-9deg) rotateX(3deg)}}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ugc-header{align-items:flex-start}.ugc-brand h1{font-size:13px}.ugc-header-actions{max-width:52%}.ugc-header-actions button:not(.settings-gear){font-size:10px;padding:8px}.pack-wrap{height:420px}.pack-inner{transform:scale(.94) rotateY(-9deg) rotateX(3deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 
@@ -295,6 +304,14 @@ button.secondary{background:linear-gradient(180deg,#303030,#191919);color:#ddd;b
 #finish{color:#ddd}
 .progress{color:#aaa}
 @media(max-width:700px){.pack-wrap{height:420px}.pack-inner{transform:scale(.94) rotateY(-9deg) rotateX(3deg)}}
+
+.discovery-feed{width:min(760px,100%);margin:18px auto 0;padding:14px;background:#0b0b0b;border:1px solid #444;border-radius:8px;color:#eee}
+.discovery-feed h3{margin:0 0 10px;font:900 12px monospace;letter-spacing:1.2px;color:#bbb}
+.discovery-list{display:flex;flex-direction:column;gap:7px}
+.discovery-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(90deg,#202020,#111);border:1px solid #383838;border-radius:5px;font-size:12px;min-width:0}
+.discovery-main{min-width:0;overflow-wrap:anywhere}.discovery-main b{color:#fff}.discovery-rarity{color:#aaa;font-size:10px;text-transform:uppercase;letter-spacing:.7px}.discovery-time{font:800 10px monospace;color:#aaa;white-space:nowrap}
+.discovery-empty{font-size:11px;color:#777;padding:7px 2px}
+@media(max-width:600px){.discovery-row{font-size:11px;padding:7px}.discovery-feed{padding:10px}}
 </style></head>
 <body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Correo, nombre de usuario y contraseña.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="createAccount" type="button">Crear cuenta</button><button id="loginAccount" type="button" class="secondary">Iniciar sesión</button><p id="accountStatus" class="account-status">No se envía ningún correo. Tu progreso se guarda en tu cuenta.</p></div></div>
 <main>
@@ -306,7 +323,7 @@ button.secondary{background:linear-gradient(180deg,#303030,#191919);color:#ddd;b
   <div class="buy-area" id="buyArea" hidden=""></div>
   <div class="pack-wrap" id="packWrap">
    <div class="pack-inner" id="packInner">
-    <div class="pack" id="pack"><div class="pack-brand">ROBTop GAMES</div><div class="pack-art" aria-label="Cubo de Geometry Dash con pincho"><svg viewBox="0 0 120 104" role="img" aria-hidden="true"><path d="M16 29 60 8 104 29 60 51Z" fill="#777" stroke="#c4c4c4" stroke-width="3"/><path d="M16 29v48l44 21V51Z" fill="#414141" stroke="#a5a5a5" stroke-width="3"/><path d="M104 29v48L60 98V51Z" fill="#292929" stroke="#8d8d8d" stroke-width="3"/><path d="M34 39 60 27 86 39 60 51Z" fill="#b8b8b8" opacity=".8"/><path d="M45 59h11v11H45zM65 59h11v11H65z" fill="#151515"/><path d="m46 82 14-8 14 8-14 8Z" fill="#151515"/><path d="m91 9 13-8 1 18 14 7-17 5-12-8Z" fill="#b7b7b7" stroke="#e0e0e0" stroke-width="2"/></svg></div><div class="pack-name">ULTIMATE PACK</div><div class="pack-edition">COLLECTOR SERIES</div></div>
+    <div class="pack" id="pack"><div class="pack-brand">ROBTop GAMES</div><div class="pack-art" aria-label="Cubo gris de Geometry Dash y pincho"><svg viewBox="0 0 180 150" role="img" aria-hidden="true"><defs><linearGradient id="cubeFront" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bcbcbc"/><stop offset="1" stop-color="#777"/></linearGradient><linearGradient id="cubeSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#777"/><stop offset="1" stop-color="#484848"/></linearGradient><linearGradient id="cubeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dedede"/><stop offset="1" stop-color="#999"/></linearGradient></defs><path d="M30 38 83 13 136 38 83 64Z" fill="url(#cubeTop)"/><path d="M30 38 83 64 83 126 30 100Z" fill="url(#cubeFront)"/><path d="M83 64 136 38 136 100 83 126Z" fill="url(#cubeSide)"/><path d="M30 38 83 64 136 38" fill="none" stroke="#e2e2e2" stroke-width="3" opacity=".75"/><path d="M151 107 169 39 178 107Z" fill="#aaa" stroke="#dedede" stroke-width="2"/><path d="M151 107h27" stroke="#555" stroke-width="3"/></svg></div><div class="pack-name">ULTIMATE PACK</div><div class="pack-edition">COLLECTOR SERIES</div></div>
     <svg id="cutSvg" viewBox="0 0 190 270"><path id="cutPath"></path></svg>
    </div>
   </div>
@@ -320,6 +337,7 @@ button.secondary{background:linear-gradient(180deg,#303030,#191919);color:#ddd;b
   <div class="actions"><button type="button" id="nextPack" hidden="">Siguiente sobre</button></div>
  </div>
 </section>
+<section class="discovery-feed" aria-live="polite"><h3>DESCUBRIMIENTOS RECIENTES</h3><div id="discoveryList" class="discovery-list"><div class="discovery-empty">Esperando nuevos descubrimientos…</div></div></section>
 
 <details class="customize" id="collectionSection"><summary id="collectionSummary">Colección</summary><div class="reset-progress-row"><button type="button" id="saveGameButton">GUARDAR PARTIDA</button><button type="button" class="reset-progress" id="resetEverything">Reestablecer TODO</button></div>
  <details class="customize" id="indexEditor"><summary id="indexSummary">Index 📖</summary>
@@ -493,7 +511,7 @@ function cutOpen(){
  const pack=$("pack");
  for(const [cls,keep] of [["split-a",true],["split-b",false]]){
   const piece=document.createElement("div");piece.className="pack-piece "+cls;
-  piece.innerHTML='<div class="pack-brand">ROBTop GAMES</div><div class="pack-art" aria-hidden="true"><svg viewBox="0 0 120 104"><path d="M16 29 60 8 104 29 60 51Z" fill="#777" stroke="#c4c4c4" stroke-width="3"/><path d="M16 29v48l44 21V51Z" fill="#414141" stroke="#a5a5a5" stroke-width="3"/><path d="M104 29v48L60 98V51Z" fill="#292929" stroke="#8d8d8d" stroke-width="3"/><path d="M34 39 60 27 86 39 60 51Z" fill="#b8b8b8" opacity=".8"/><path d="M45 59h11v11H45zM65 59h11v11H65z" fill="#151515"/><path d="m46 82 14-8 14 8-14 8Z" fill="#151515"/><path d="m91 9 13-8 1 18 14 7-17 5-12-8Z" fill="#b7b7b7" stroke="#e0e0e0" stroke-width="2"/></svg></div><div class="pack-name">ULTIMATE PACK</div><div class="pack-edition">COLLECTOR SERIES</div>';
+  piece.innerHTML='<div class="pack-brand">ROBTop GAMES</div><div class="pack-art" aria-hidden="true"><svg viewBox="0 0 180 150"><path d="M30 38 83 13 136 38 83 64Z" fill="#c4c4c4"/><path d="M30 38 83 64 83 126 30 100Z" fill="#929292"/><path d="M83 64 136 38 136 100 83 126Z" fill="#555"/><path d="M151 107 169 39 178 107Z" fill="#aaa" stroke="#ddd" stroke-width="2"/></svg></div><div class="pack-name">ULTIMATE PACK</div><div class="pack-edition">COLLECTOR SERIES</div>';
   const poly=clipPolygon(points,keep);
   piece.style.clipPath="polygon("+poly.map(p=>`${p.x/190*100}% ${p.y/270*100}%`).join(",")+")";
   inner.appendChild(piece);
@@ -589,7 +607,7 @@ function renderCards(){
  $("revealAll").style.display="inline-block";$("finish").classList.remove("show");$("nextPack").hidden=true;
 }
 function addToInventory(slot){let item;try{item=JSON.parse(slot.dataset.itemData||"null");}catch(_){}if(!item)return;let fx=[];try{fx=JSON.parse(slot.dataset.appliedData||"[]");}catch(_){try{fx=JSON.parse(slot.dataset.applied||"[]").map(n=>effects.find(z=>z.name===n)).filter(Boolean);}catch(__){}}const names=fx.map(x=>typeof x==="string"?x:x.name).filter(Boolean),key=item.name+"|"+names.join("+");let entry=inventory.find(x=>x.key===key);if(!entry){entry={key,name:item.name,effects:names,image:item.image||"",rarity:item.rarity||"",count:0,cardData:item,appliedData:fx,locked:false};inventory.push(entry);}if(typeof entry.locked!=="boolean")entry.locked=false;entry.count++;entry.cardData=item;entry.appliedData=fx;saveConfig();renderInventory();}
-function reveal(slot){if(slot.classList.contains("revealed"))return;slot.classList.add("revealed");slot.style.setProperty("--reveal-delay",(Math.min(4,[...slot.parentElement.children].indexOf(slot))*.075)+"s");slot.classList.remove("card-reveal-pop");void slot.offsetWidth;slot.classList.add("card-reveal-pop");slot.querySelector(".card").classList.add("flipped");revealed++;sound("reveal");addToInventory(slot);updateProgress();}
+function reveal(slot){if(slot.classList.contains("revealed"))return;let discovered=null;try{discovered=JSON.parse(slot.dataset.itemData||"null");}catch(_){}if(discovered)publishDiscovery(discovered);slot.classList.add("revealed");slot.style.setProperty("--reveal-delay",(Math.min(4,[...slot.parentElement.children].indexOf(slot))*.075)+"s");slot.classList.remove("card-reveal-pop");void slot.offsetWidth;slot.classList.add("card-reveal-pop");slot.querySelector(".card").classList.add("flipped");revealed++;sound("reveal");addToInventory(slot);updateProgress();}
 function returnToPack(){
  $("nextPack").hidden=true;
  opened=false;points=[];path.setAttribute("d","");path.style.opacity="1";
@@ -879,6 +897,13 @@ renderCardIndex();renderEffectIndex();renderRarityIndex();renderInventory();rend
 /* ---------- cuenta y guardado en la nube ---------- */
 const firebaseConfig={apiKey:"AIzaSyCdWHwJbaBgXFNPvt-fIDMKUUdLiuTJn4U",authDomain:"u-g-c-67346.firebaseapp.com",projectId:"u-g-c-67346",storageBucket:"u-g-c-67346.firebasestorage.app",messagingSenderId:"754604372824",appId:"1:754604372824:web:bdf423030619a3657f6b2d"};
 let cloudUser=null,cloudDB=null,cloudReady=false,cloudUsername="",tradeUnsubscribers=[];
+let discoveryUnsub=null,discoveryDocs=[],discoveryClock=null;
+function rarityTier(name){const n=String(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(n.includes("mitic"))return 3;if(n.includes("legend"))return 2;if(n.includes("epic"))return 1;return 0;}
+function discoveryExpiry(d){const tier=rarityTier(d.rarity);if(tier===3)return 25*60*1000;if(tier===2)return 5*60*1000;return 0;}
+function renderDiscoveries(){const box=$("discoveryList");if(!box)return;const now=Date.now();const valid=discoveryDocs.filter(d=>{const tier=rarityTier(d.rarity);if(!tier)return false;const ttl=discoveryExpiry(d);return !ttl||now-Number(d.createdAtMs||now)<ttl;});valid.sort((a,b)=>{const ta=rarityTier(a.rarity),tb=rarityTier(b.rarity);const pa=ta>=2?1:0,pb=tb>=2?1:0;return pb-pa||(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0);});const rows=valid.slice(0,5);if(!rows.length){box.innerHTML='<div class="discovery-empty">Todavía no hay descubrimientos épicos o superiores.</div>';return;}box.innerHTML=rows.map(d=>{const tier=rarityTier(d.rarity),ttl=discoveryExpiry(d),left=ttl?Math.max(0,ttl-(now-Number(d.createdAtMs||now))):0;const timer=ttl?(Math.ceil(left/60000)+" min"):"";return `<div class="discovery-row"><div class="discovery-main"><b>${esc(d.username||"Jugador")}</b> acaba de descubrir: <b>${esc(d.cardName||"Carta")}</b> <span class="discovery-rarity">${esc(d.rarity||"")}</span><div class="discovery-rarity">1 entre ${esc(String(d.chance||"?"))}</div></div><div class="discovery-time">${timer}</div></div>`;}).join("");}
+async function publishDiscovery(item){if(!cloudUser||!cloudDB||rarityTier(item.rarity)<1)return;try{await cloudDB.collection("discoveries").add({uid:cloudUser.uid,username:cloudUsername||"Jugador",cardName:item.name||"Carta",rarity:item.rarity||"",chance:Number(item.chance)||1,createdAtMs:Date.now(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.warn("No se pudo publicar el descubrimiento",e);}}
+function startDiscoveryFeed(){if(discoveryUnsub){discoveryUnsub();discoveryUnsub=null;}if(!cloudUser||!cloudDB)return;discoveryUnsub=cloudDB.collection("discoveries").orderBy("createdAtMs","desc").limit(60).onSnapshot(snap=>{discoveryDocs=snap.docs.map(doc=>({id:doc.id,...doc.data()}));renderDiscoveries();},err=>{console.warn("Feed de descubrimientos no disponible",err);});if(!discoveryClock)discoveryClock=setInterval(renderDiscoveries,5000);}
+
 function accountMessage(message){const el=$("accountStatus");if(el)el.textContent=message;}
 function showAccountGate(show){const el=$("accountGate");if(el)el.hidden=!show;}
 function currentProgress(){return {inventory,collectedSlots,placedCards,selectedIndexVariant,savedAt:savedAt||Date.now(),schemaVersion:1};}
@@ -1215,7 +1240,7 @@ try{
   cloudDB=firebase.firestore();cloudReady=true;
   refreshGrantOptions();
   $("grantCardButton").addEventListener("click",grantCardToPlayer);
-  firebase.auth().onAuthStateChanged(user=>{if(user){const passButton=$("setPasswordButton");if(passButton)passButton.hidden=false;const nameButton=$("changeUsernameButton");if(nameButton)nameButton.hidden=false;const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);}else{const passButton=$("setPasswordButton");if(passButton)passButton.hidden=true;const nameButton=$("changeUsernameButton");if(nameButton)nameButton.hidden=true;cloudUser=null;cloudUsername="";tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];if(tradeInviteUnsub){tradeInviteUnsub();tradeInviteUnsub=null;}if(tradeRoomUnsub){tradeRoomUnsub();tradeRoomUnsub=null;}if(tradeTimerInterval){clearInterval(tradeTimerInterval);tradeTimerInterval=null;}const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
+  firebase.auth().onAuthStateChanged(user=>{if(user){const passButton=$("setPasswordButton");if(passButton)passButton.hidden=false;const nameButton=$("changeUsernameButton");if(nameButton)nameButton.hidden=false;const panel=$("adminGrantPanel");if(panel)panel.hidden=String(user.email||"").toLowerCase()!==ADMIN_EMAIL;handleSignedIn(user);startDiscoveryFeed();}else{if(discoveryUnsub){discoveryUnsub();discoveryUnsub=null;}discoveryDocs=[];renderDiscoveries();const passButton=$("setPasswordButton");if(passButton)passButton.hidden=true;const nameButton=$("changeUsernameButton");if(nameButton)nameButton.hidden=true;cloudUser=null;cloudUsername="";tradeUnsubscribers.forEach(fn=>{try{fn();}catch(e){}});tradeUnsubscribers=[];if(tradeInviteUnsub){tradeInviteUnsub();tradeInviteUnsub=null;}if(tradeRoomUnsub){tradeRoomUnsub();tradeRoomUnsub=null;}if(tradeTimerInterval){clearInterval(tradeTimerInterval);tradeTimerInterval=null;}const panel=$("adminGrantPanel");if(panel)panel.hidden=true;showAccountGate(true);accountMessage("Introduce tu correo y nombre de usuario para empezar.");}});
   $("createAccount").addEventListener("click",createEmailPasswordAccount);
   $("loginAccount").addEventListener("click",loginEmailPasswordAccount);
   $("changeUsernameButton").addEventListener("click",async()=>{
