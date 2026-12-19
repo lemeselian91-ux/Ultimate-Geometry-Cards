@@ -324,6 +324,15 @@ button.secondary{background:linear-gradient(180deg,#303030,#191919);color:#ddd;b
 .pack:before,.pack:after,.pack-piece:before,.pack-piece:after{display:none!important}
 .pack-brand,.pack-art,.pack-name,.pack-edition{display:none!important}
 </style>
+<style id="card-reveal-fix">
+/* Mostrar la cara real de cada carta al descubrirla, conservando sus datos y estilos. */
+.cards .card .back{display:flex;}
+.cards .card .front{display:none;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;}
+.cards .card.flipped{transform:none;}
+.cards .card.flipped .back{display:none!important;}
+.cards .card.flipped .front{display:flex!important;animation:ugcCardFaceReveal .58s cubic-bezier(.2,.75,.25,1) both;}
+@keyframes ugcCardFaceReveal{0%{opacity:0;transform:rotateY(-75deg) scale(.94)}65%{opacity:1;transform:rotateY(8deg) scale(1.015)}100%{opacity:1;transform:rotateY(0) scale(1)}}
+</style>
 </head>
 <body><div id="accountGate" class="account-gate"><div class="account-box"><h2>Ultimate Geometry Cards</h2><p>Correo, nombre de usuario y contraseña.</p><input id="accountEmail" type="email" autocomplete="email" placeholder="Correo electrónico" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountUsername" type="text" autocomplete="username" maxlength="20" placeholder="Nombre de usuario" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)" style="width:100%;box-sizing:border-box;margin:7px 0;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#0e1420;color:white;font-size:15px"><button id="createAccount" type="button">Crear cuenta</button><button id="loginAccount" type="button" class="secondary">Iniciar sesión</button><p id="accountStatus" class="account-status">No se envía ningún correo. Tu progreso se guarda en tu cuenta.</p></div></div>
 <main>
